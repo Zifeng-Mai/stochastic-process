@@ -1,0 +1,2535 @@
+\chapter{高斯过程}
+
+\begin{takeaway}
+    本章围绕高斯分布和高斯过程展开，核心思想是：高斯结构在有限维分布、线性变换、条件分布和极限行为中都具有极强的封闭性。
+    \begin{itemize}
+        \item 高斯过程由任意有限个采样点的联合高斯性定义，因此研究高斯过程首先要理解多元高斯分布。
+        \item 高斯分布在线性变换下保持高斯，条件分布仍然是高斯；这使得线性估计、条件期望和协方差修正都具有显式公式。
+        \item 高斯性并不天然适配非线性系统。经过平方、符号函数、饱和函数等非线性变换后，输出通常不再是高斯过程，但仍可通过矩和相关函数分析。
+        \item 高斯过程连接了扩散方程、中心极限定理、随机游动、Diffusion 模型、判别分析、高斯过程回归、布朗运动和 Black-Scholes 方程等应用。
+    \end{itemize}
+\end{takeaway}
+
+高斯过程是一个连续时间、连续状态的随机过程。
+
+\begin{definition}[高斯过程]
+    一个随机过程 $X(t)$ 是高斯过程，当且仅当 $\forall n,\forall t_1,\dots,t_n$，随机向量
+    \begin{equation}
+        X=(X(t_1),\dots,X(t_n))^\top\sim \mathcal{N}(\mu,\Sigma).
+    \end{equation}
+\end{definition}
+
+\section{多元高斯分布}
+
+想要了解高斯过程，就必须对高斯分布 $\mathcal{N}(\mu,\Sigma)$ 有足够深入的理解。
+
+\subsection{概率密度}
+
+在\Definition{def:gaussian} 中，我们已经给出了 $n$ 元高斯分布的概率密度
+\begin{equation}
+    f_X(x)=
+    \frac{1}{(2\pi)^{\frac{n}{2}}\sqrt{\det\Sigma}}
+    \exp\left(
+        -\frac{1}{2}(x-\mu)^{\top}\Sigma^{-1}(x-\mu)
+    \right).
+    \label{eq:gaussian-pdf}
+\end{equation}
+其中，$\mu$ 称为均值，$\Sigma$ 称为协方差矩阵 (covariance matrix)：
+\begin{equation}
+    \Sigma=\mathbb{E}\left[
+        (X-\mu)(X-\mu)^{\top}
+    \right].
+\end{equation}
+
+\begin{remark}
+    高斯密度的显著特征：指数上方二次型。
+\end{remark}
+
+\begin{example}
+    证明\Eq{eq:gaussian-pdf} 是一个合法的概率密度函数。
+    \begin{proof}
+        首先，非负性是显然的。因为协方差矩阵 $\Sigma$ 是半正定的，其行列式一定非负，因此 $f_X(x)$ 一定非负。
+
+        下面我们来证明归一性。
+        \begin{equation}
+            \int_{\mathbb{R}^n}f_X(x)\mathrm{d}x
+            =
+            \frac{1}{(2\pi)^{\frac{n}{2}}\sqrt{\det\Sigma}}
+            \int_{\mathbb{R}^n}
+            \exp\left(
+                -\frac{1}{2}(x-\mu)^{\top}\Sigma^{-1}(x-\mu)
+            \right)
+            \mathrm{d}x.
+        \end{equation}
+
+        这里问题的难点在于被积函数中的协方差矩阵需要求逆 $\Sigma^{-1}$。如果 $\Sigma$ 是一个对角阵，我们就能够这 $n$ 个积分变量解耦开来，变为 $n$ 个独立的一维高斯分布的乘积。这是可以做到的。注意到协方差矩阵是一个对称且半正定的矩阵，因此我们可以对其进行特征值分解：
+        \begin{equation}
+            \Sigma=U^{\top}\Lambda U.
+        \end{equation}
+        其中，$U$ 是一个正交矩阵，$\Lambda$ 是一个对角矩阵，其对角线上的元素就是 $\Sigma$ 的特征值。由于 $\Sigma$ 是半正定的，其特征值都是非负的，因此我们可以记：
+        \begin{equation}
+            \Lambda=\text{diag}(\sigma_1^2,\dots,\sigma_n^2).
+        \end{equation}
+        此时，我们有：
+        \begin{equation}
+            \begin{aligned}
+                \Lambda^{-1}&=\text{diag}\left(\frac{1}{\sigma_1^2},\dots,\frac{1}{\sigma_n^2}\right)\\
+                \det\Sigma&=\prod_{k=1}^n\sigma_k^2
+            \end{aligned}
+        \end{equation}
+
+        下面我们进行积分换元。令 $y=U(x-\mu)$，因此 $x=U^{\top}y+\mu$。由于 $U$ 是正交矩阵，其行列式为 $\pm 1$，因此积分换元的雅可比为：
+        \begin{equation}
+        \begin{aligned}
+            \mathrm{d}x
+            &= \vert\det J\vert\cdot \mathrm{d}y\\
+            &=\vert\det U^{\top}\vert\cdot \mathrm{d}y\\
+            &=\mathrm{d}y.
+        \end{aligned}
+        \end{equation}
+        由此：
+        \begin{equation}
+        \begin{aligned}
+            \int_{\mathbb{R}^n}f_X(x)\mathrm{d}x
+        &=
+        \frac{1}{(2\pi)^{\frac{n}{2}}\sqrt{\det\Sigma}}
+        \int_{\mathbb{R}^n}
+            \exp\left(
+                -\frac{1}{2}(x-\mu)^{\top}U\Lambda^{-1}U^{\top}(x-\mu)
+            \right)
+            \mathrm{d}x\\
+        &=
+        \frac{1}{(2\pi)^{\frac{n}{2}}\sqrt{\det\Sigma}}
+        \int_{\mathbb{R}^n}
+            \exp\left(
+                -\frac{1}{2}y^{\top}\Lambda^{-1}y
+            \right)
+            \mathrm{d}y\\
+            &=
+        \frac{1}{\left(\sqrt{2\pi}\right)^{n}\prod_{k=1}^n\sigma_k}
+        \int_{\mathbb{R}^n}
+            \exp\left(
+                -\sum_{k=1}^n\frac{y_k^2}{2\sigma_k^2}
+            \right)
+            \mathrm{d}y\\
+            &=
+            \prod_{k=1}^n
+            \left(
+                \frac{1}{\sqrt{2\pi}\sigma_k}
+                \int_{-\infty}^{\infty}
+                \exp\left(
+                    -\frac{y_k^2}{2\sigma_k^2}
+                \right)
+                \mathrm{d}y_k
+            \right).
+        \end{aligned}
+        \end{equation}
+        连乘中的每一项都是一个高斯分布 $\mathcal{N}(0,\sigma_k^2)$，因此其积分一定为1，因此：
+        \begin{equation}
+            \int_{\mathbb{R}^n}f_X(x)\mathrm{d}x=1.
+        \end{equation}
+        得证。
+    \end{proof}
+\end{example}
+
+\subsection{特征函数}
+
+我们来研究一下 $n$ 维高斯分布的特征函数。根据定义，
+\begin{equation}
+    \begin{aligned}
+    \phi_X(\omega)
+    &=
+    \mathbb{E}\left[
+        \exp(j\omega^{\top}X)
+    \right]\\
+    &=
+    \frac{1}{(2\pi)^{\frac{n}{2}}\sqrt{\det\Sigma}}
+    \int_{\mathbb{R}^n}
+    \exp(j\omega^{\top}x)
+    \exp\left(
+        -\frac{1}{2}(x-\mu)^{\top}\Sigma^{-1}(x-\mu)
+    \right)
+    \mathrm{d}x\\
+    &=
+    \frac{1}{(2\pi)^{\frac{n}{2}}\sqrt{\det\Sigma}}
+    \int_{\mathbb{R}^n}
+    \exp\left(
+        -\frac{1}{2}(x-\mu)^{\top}\Sigma^{-1}(x-\mu)
+        +j\omega^{\top}x
+    \right)
+    \mathrm{d}x
+    \end{aligned}
+\end{equation}
+
+\begin{remark}
+    观察上面的式子我们不难发现，指数上方总共有两项：一个是二次型（平方项），一个是线性项。
+    
+    当一个平方项和一个线性项同时出现时，一个非常重要的积分技巧就是使用\textbf{配方}，将其配成一个新的平方以及一些和积分变量无关的常数项。
+    
+    这样一来，里面的积分又变成高斯的形式（指数上方二次型），整个式子就只剩下了前面的常数项。
+\end{remark}
+
+我们首先用一维的形式来做一遍，后面再直接推广到 $n$ 维。我们只考虑指数上方的项：
+\begin{equation}
+    \begin{aligned}
+        -\frac{1}{2\sigma^2}(x-\mu)^2+j\omega x
+        &=
+        -\frac{1}{2\sigma^2}
+        \left(
+            x^2-2(\mu+j\sigma^2w)x+\mu^2
+        \right)\\
+        &=
+        -\frac{1}{2\sigma^2}
+        \left(
+            x^2-2(\mu+j\sigma^2w)x+(\mu+j\sigma^2w)^2
+            -2j\mu\sigma^2w+\sigma^4\omega^2
+        \right)\\
+        &=
+        -\frac{1}{2\sigma^2}
+        \left(
+            x-\mu-j\sigma^2w
+        \right)^2
+        +j\mu w
+        -\frac{1}{2}\sigma^2\omega^2.
+    \end{aligned}
+\end{equation}
+
+直接扩展到 $n$ 维：
+
+\begin{equation}
+    \begin{aligned}
+    -\frac{1}{2}(x-\mu)^{\top}\Sigma^{-1}(x-\mu)
+    +j\omega^{\top}x
+    &=
+    -\frac{1}{2}
+    \left(x-\mu-j\Sigma w\right)^{\top}\Sigma^{-1}\left(x-\mu-j\Sigma w\right)\\
+    &\qquad+
+    j\omega^{\top}\mu
+    -\frac{1}{2}\omega^{\top}\Sigma\omega.
+    \end{aligned}
+\end{equation}
+
+代入特征函数得：
+
+\begin{equation}
+    \begin{aligned}
+    \phi_X(\omega)
+    &=
+    \exp\left(
+    j\omega^{\top}\mu
+    -\frac{1}{2}\omega^{\top}\Sigma\omega
+    \right)\cdot\\
+    &\qquad\underbrace{
+    \frac{1}{(2\pi)^{\frac{n}{2}}\sqrt{\det\Sigma}}
+    \int_{\mathbb{R}^n}
+    \exp\left(
+        -\frac{1}{2}
+    \left(x-\mu-j\Sigma w\right)^{\top}\Sigma^{-1}\left(x-\mu-j\Sigma w\right)
+    \right)
+    \mathrm{d}x}_{=1}\\
+    &=\exp\left(
+    j\omega^{\top}\mu
+    -\frac{1}{2}\omega^{\top}\Sigma\omega
+    \right).
+    \end{aligned}
+    \label{eq:gaussian-char}
+\end{equation}
+
+特别的，当 $n=1$ 时，$X\sim\mathcal{N}(\mu,\sigma^2)$ 的特征函数的形式为：
+
+\begin{equation}
+    \phi_X(\omega)=
+    \exp\left(
+    j\mu\omega
+    -\frac{1}{2}\sigma^2\omega^2
+    \right).
+\end{equation}
+
+\subsection{线性性}
+
+多元高斯分布最重要的性质是线性性 (linearity)。线性性表明，多个高斯随机变量的任意线性组合仍然是一个高斯随机变量。
+
+\begin{property}[线性性]
+    \label{property:linearity}
+    若 $n$ 维随机变量 $X\sim\mathcal{N}(\mu,\Sigma)\in\mathbb{R}^n$，则对于任意的矩阵 $A\in\mathbb{R}^{m\times n}$ 都有
+    \begin{equation}
+        Y=AX\sim\mathcal{N}(A\mu,A\Sigma A^{\top}).
+    \end{equation}
+\end{property}
+
+\begin{proof}[property:linearity]
+考虑 $Y$ 的特征函数：
+\begin{equation}
+    \begin{aligned}
+        \phi_Y(\omega)
+        &=
+        \mathbb{E}\left[
+        \exp(j\omega^{\top}Y)
+        \right]\\
+        &=
+        \mathbb{E}\left[
+        \exp(j\omega^{\top}AX)
+        \right]\\
+        &=
+        \mathbb{E}\left[
+        \exp(j(A^{\top}\omega)^{\top}X)
+        \right].
+    \end{aligned}
+\end{equation}
+这就相当于 $X$ 的特征函数在 $A^{\top}\omega$ 上的取值，即：
+\begin{equation}
+    \begin{aligned}
+        \phi_Y(\omega)
+        &=
+        \phi_X(A^{\top}\omega)\\
+        &=
+        \exp\left(
+        j\omega^{\top}A\mu
+        -\frac{1}{2}\omega^{\top}A\Sigma A^{\top}\omega
+        \right).
+    \end{aligned}
+\end{equation}
+对比高斯分布的特征函数 \Eq{eq:gaussian-char}，可以发现 $Y$ 也是一个高斯分布，其均值为 $A\mu$，协方差为 $A\Sigma A^{\top}$。
+\end{proof}
+\begin{remark}
+    判断高斯分布的一个重要技巧是\textbf{以貌取人}，即对比概率密度（指数上方二次型）或者特征函数（\Eq{eq:gaussian-char}）的形式，来判断是否为高斯分布。
+
+    这个方法有效的依据是分布、概率密度和特征函数全都是一一对应的。
+\end{remark}
+
+\subsection{边缘分布与联合分布的高斯性}
+
+\begin{takeaway}
+    \begin{itemize}
+        \item 联合高斯 $\implies$ 边缘高斯。
+        \item 反过来不一定成立，需要满足以下两个条件中的一个：
+        \begin{enumerate}
+            \item 每个分量相互独立；
+            \item 分量都任意线性组合都是高斯分布。
+        \end{enumerate}
+    \end{itemize}
+\end{takeaway}
+
+\paragraph{联合高斯 $\implies$ 边缘高斯}
+
+\begin{proposition}[高斯分布的任意边缘分布都是高斯分布]
+    \label{prop:joint_gaussian}
+    设 $( X_1,\dots,X_n)^{\top}$ 服从高斯分布，从其中任取 $k$ 个下标 $\lbrace n_1,\dots,n_k\rbrace\subseteq \lbrack n\rbrack$，则边缘分布 $( X_{n_1},\dots,X_{n_k})^{\top}$ 也服从高斯分布。
+\end{proposition}
+\begin{proof}[prop:joint_gaussian]
+    由于
+    \begin{equation}
+        \begin{pmatrix}
+            X_{n_1}\\ \vdots \\ X_{n_k}
+        \end{pmatrix}
+        =
+        \begin{pmatrix}
+            e_{n_1}^{\top}\\ \vdots \\ e_{n_k}^{\top}
+        \end{pmatrix}
+        \begin{pmatrix}
+            X_1\\ \vdots \\ X_n
+        \end{pmatrix}.
+    \end{equation}
+    其中，$e_{n_i}\in\mathbb{R}^n$ 是一个 $n$ 维单位向量，其第 $n_i$ 个元素为 $1$，其他元素为 $0$。根据高斯分布的线性性，边缘分布 $( X_{n_1},\dots,X_{n_k})^{\top}$ 也服从高斯分布。
+\end{proof}
+
+\paragraph{边缘高斯 $\implies$ 联合高斯的条件}
+
+上述命题的逆命题不一定成立。考虑下面的反例。
+
+设两个随机变量 $(X_1,X_2)$，其联合分布为：
+\begin{equation}
+    f_{X_1,X_2}(x_1,x_2)
+    =
+    \frac{1}{2\pi}\exp\left(-\frac{x_1^2+x_2^2}{2}\right)
+    + C(x_1,x_2).
+\end{equation}
+其中，$C(x_1,x_2)$ 满足：
+\begin{equation}
+    \int_{\mathbb{R}}C(x_1,x_2)\mathrm{d}x_1=\int_{\mathbb{R}}C(x_1,x_2)\mathrm{d}x_2=0.
+\end{equation}
+
+可以发现，两个边缘分布都是高斯：
+\begin{equation}
+    \begin{aligned}
+        f_{X_1}(x_1)
+        &=
+        \int_{\mathbb{R}}f_{X_1,X_2}(x_1,x_2)\mathrm{d}x_2\\
+        &=
+        \int_{\mathbb{R}}\frac{1}{2\pi}\exp\left(-\frac{x_1^2+x_2^2}{2}\right)\mathrm{d}x_2
+        +\int_{\mathbb{R}}C(x_1,x_2)\mathrm{d}x_2\\
+        &=
+        \frac{1}{\sqrt{2\pi}}\exp\left(-\frac{x_1^2}{2}\right),\\
+        f_{X_2}(x_2)
+        &=
+        \int_{\mathbb{R}}f_{X_1,X_2}(x_1,x_2)\mathrm{d}x_1\\
+        &=
+        \frac{1}{\sqrt{2\pi}}\exp\left(-\frac{x_2^2}{2}\right).
+    \end{aligned}
+\end{equation}
+但联合分布并不是一个高斯分布。
+
+下面，我们给出两个充分条件。在满足任意一个的情况下，边缘分布的高斯性都能够确保联合分布的高斯性。
+
+\begin{proposition}
+    若 $X_1,\dots,X_n$ 是相互独立的高斯随机变量
+    \begin{equation}
+        X_k\sim\mathcal{N}(\mu_k,\sigma_k^2).
+    \end{equation}
+    则 $(X_1,\dots,X_n)^{\top}\sim\mathcal{N}(\mu,\Sigma)$，其中：
+    \begin{equation}
+    \begin{aligned}
+        \mu&=(\mu_1,\dots,\mu_n)^{\top},\\
+        \Sigma&=\text{diag}(\sigma_1^2,\dots,\sigma_n^2).
+    \end{aligned}
+    \end{equation}
+\end{proposition}
+
+\begin{proposition}
+    \label{prop:edge_gaussian}
+    随机变量的任意线性组合都服从高斯分布，则联合分布一定是高斯分布。
+    \begin{equation}
+        X=(X_1,\dots,X_n)^{\top}\sim\mathcal{N}
+        \iff
+        \forall \alpha\in\mathbb{R}^n,
+        \alpha^{\top} X\sim\mathcal{N}
+    \end{equation}
+\end{proposition}
+\begin{proof}[prop:edge_gaussian]
+    必要性是显然的，这是高斯分布的线性性所保证的。下面我们来证明充分性。
+
+    任取 $\alpha\in\mathbb{R}^n$，考虑 $\alpha^{\top} X\sim\mathcal{N}(\mu,\sigma^2)$ 的特征函数：
+    \begin{equation}
+        \begin{aligned}
+            \phi_{\alpha^{\top} X}(\omega)
+            &=
+            \mathbb{E}\left[
+                \exp\left(j(\alpha^{\top} X)\omega\right)
+            \right]\\
+            &=
+            \exp\left(
+            j\omega\mu
+            -\frac{1}{2}\omega^2\sigma^2
+            \right).
+        \end{aligned}
+    \end{equation}
+    因此，$X$ 的特征函数为：
+    \begin{equation}
+    \begin{aligned}
+        \phi_X(\alpha)
+        &:=
+        \mathbb{E}\left[
+            \exp\left(j\alpha^{\top}X\right)
+        \right]\\
+        &=\phi_{\alpha^{\top} X}(1)\\
+        &=\exp\left(
+        j\mu
+        -\frac{1}{2}\sigma^2
+        \right).
+    \end{aligned}
+    \end{equation}
+    其中，
+    \begin{equation}
+        \begin{aligned}
+            \mu
+            &=
+            \mathbb{E}\left[\alpha^{\top}X\right]
+            =
+            \alpha^{\top}\mu_X,\\
+            \sigma^2
+            &=
+            \mathbb{E}\left[
+                \left(\alpha^{\top}X-\alpha^{\top}\mu_X\right)
+                \left(\alpha^{\top}X-\alpha^{\top}\mu_X\right)^{\top}
+            \right]\\
+            &=
+            \alpha^{\top}\mathbb{E}\left[
+                \left(X-\mu_X\right)
+                \left(X-\mu_X\right)^{\top}
+            \right]\alpha\\
+            &=
+            \alpha^{\top}\Sigma_X\alpha.
+        \end{aligned}
+    \end{equation}
+    代入 $X$ 的特征函数得：
+    \begin{equation}
+    \begin{aligned}
+        \phi_X(\alpha)
+        &=\exp\left(
+        j\alpha^{\top}\mu_X
+        -\frac{1}{2}\alpha^{\top}\Sigma_X\alpha
+        \right).
+    \end{aligned}
+    \end{equation}
+    对比高斯分布的特征函数 \Eq{eq:gaussian-char}，我们可以发现 $X$ 的确是服从高斯分布 $\mathcal{N}(\mu_X,\Sigma_X)$，得证。
+\end{proof}
+
+\subsection{高斯分布的样本均值和样本方差}
+\begin{takeaway}
+    高斯分布下的样本均值和样本方差是相互独立的。
+\end{takeaway}
+
+\begin{definition}[样本均值和样本方差]
+    对于 $n$ 个 i.i.d. 的随机变量 $X_1,\dots,X_n$，其样本均值和样本方差的定义分别为：
+    \begin{equation}
+        \begin{aligned}
+            \overline{X}
+            &=
+            \frac{1}{n}\sum_{k=1}^n X_k,\\
+            \overline{S}
+            &=
+            \frac{1}{n-1}\sum_{k=1}^n \left(X_k-\overline{X}\right)^2.
+        \end{aligned}
+    \end{equation}
+\end{definition}
+这二个统计量都是无偏的，即 $\mathbb{E}\left[\overline{X}\right]=\mu_X$ 和 $\mathbb{E}\left[\overline{S}\right]=\sigma^2_X$。
+
+\begin{theorem}[Cochran]
+    \label{thm:cochran}
+    若 $X=(X_1,\dots,X_n)^{\top}\sim \mathcal{N}(\mu,\sigma^2I)$，则 $\overline{X}$ 和 $\overline{S}$ 是独立的。
+\end{theorem}
+\begin{proof}[thm:cochran]
+    忽略样本方差中的常数项，我们有：
+    \begin{equation}
+        \begin{aligned}
+            (n-1)\overline{S}
+            &=
+            \frac{1}{n-1}\sum_{k=1}^n \left(X_k-\overline{X}\right)^2\\
+            &=
+            \sum_{k=1}^n X_k^2
+            -2\cdot\overline{X}\cdot\underbrace{\sum_{k=1}^n X_k}_{n\overline{X}}
+            +n\cdot\overline{X}^2\\
+            &=
+            \sum_{k=1}^n X_k^2
+            -n\cdot\overline{X}^2\\
+            &=
+            \sum_{k=1}^n X_k^2
+            -\left(\frac{1}{\sqrt{n}}\sum_{k=1}^n X_k\right)^2.
+        \end{aligned}
+    \end{equation}
+    为了消除上面式子中的第二项，我们希望找到一个线性变换 $Y=AX$，使得：
+    \begin{equation}
+        \begin{aligned}
+            \sum_{k=1}^n X_k^2&=\sum_{k=1}^n Y_k^2,\\
+            \frac{1}{\sqrt{n}}\sum_{k=1}^n X_k&=Y_1.
+        \end{aligned}
+    \end{equation}
+    幸运的是，这个矩阵 $A$ 不难构造。我们只需要令 $A$ 的第一行全部为 $\frac{1}{\sqrt{n}}$，就能够满足第二个条件。而第一个条件意味着 $A$ 是一个正交矩阵（正交变换不改变长度），因此我们只需要构造 $A$ 剩下的行，使其变为正交矩阵。比如说，其中一种构造结果是：
+    \begin{equation}
+        \begin{aligned}
+            A_{1,j}&=\frac{1}{\sqrt{n}}\\
+            A_{i,j}&=
+            \begin{cases}
+                \frac{1}{\sqrt{i(i-1)}},&j < i\\
+                -\frac{i-1}{\sqrt{i(i-1)}},&j= i\\
+                0,&j > i\\
+            \end{cases}.
+        \end{aligned}
+    \end{equation}
+
+    由于 $X\sim\mathcal{N}(\mu,\sigma^2I)$，根据高斯分布的线性性，我们立马能够知道 $Y\sim\mathcal{N}(A\mu,A\sigma^2IA^{\top})=\mathcal{N}(A\mu,\sigma^2I)$。也就是说，$Y_1,\dots,Y_n$ 也是独立的（方差是对角矩阵）。这样一来，我们有：
+    \begin{equation}
+        \begin{aligned}
+            (n-1)\overline{S}
+            &=
+            \sum_{k=1}^n Y_k^2-Y_1^2\\
+            &=
+            \sum_{k=2}^n Y_k^2.
+        \end{aligned}
+    \end{equation}
+    因此，样本方差 $\overline{S}$ 与 $Y_1$ 是无关的。由于 $Y_1$ 恰好就是样本均值 $\overline{X}$，因此我们证明了高斯分布下的样本均值和样本方差是独立的。
+\end{proof}
+\begin{remark}
+    从这里也能看出为什么样本方差的分母是 $n-1$。虽然定义是 $n$ 个随机变量相加，但这些随机变量都是具有相关性的，真正无关的就只有 $n-1$ 个自由度。
+\end{remark}
+
+\subsection{条件高斯分布}
+
+考虑随机变量 $X=(X_1,X_2)^{\top}\in\mathbb{R}^{m\times(n_1+n_2)}$，其中 $X_1\in\mathbb{R}^{m\times n_1}$ 和 $X_2\in\mathbb{R}^{m\times n_2}$。若 $X\sim\mathcal{N}(\mu,\Sigma)$，其中：
+\begin{equation}
+    \mu=
+    \begin{pmatrix}
+        \mu_1 \\ \mu_2
+    \end{pmatrix}\qquad
+    \Sigma=
+    \begin{pmatrix}
+        \Sigma_{11}&\Sigma_{12}\\
+        \Sigma_{21}&\Sigma_{22}
+    \end{pmatrix}
+\end{equation}
+分别对应 $X_1$ 和 $X_2$ 的均值与协方差矩阵。注意 $\Sigma_{11}^{\top}=\Sigma_{11},\Sigma_{22}^{\top}=\Sigma_{22}$，而 $\Sigma_{12}^{\top}=\Sigma_{21}$。
+
+\paragraph{条件分布的概率密度函数}我们希望研究条件分布 $X_1\mid X_2$ 的高斯性。考虑这个条件分布的概率密度函数：
+\begin{equation}
+    \begin{aligned}
+        f_{X_1\mid X_2}(x_1\mid x_2)
+        &=
+        \frac{f_{X_1,X_2}(x_1,x_2)}{f_{X_2}(x_2)}\\
+        &=
+        C
+        \frac{
+            \exp\left(
+                -\frac{1}{2}
+                \begin{pmatrix}
+                    x_1^{\top}-\mu_1^{\top}&x_2^{\top}-\mu_2^{\top}
+                \end{pmatrix}
+                \begin{pmatrix}
+                    \Sigma_{11}&\Sigma_{12}\\
+                    \Sigma_{21}&\Sigma_{22}
+                \end{pmatrix}^{-1}
+                \begin{pmatrix}
+                    x_1-\mu_1\\x_2-\mu_2
+                \end{pmatrix}
+            \right)
+        }
+        {
+            \exp\left(
+                -\frac{1}{2}
+                \left(
+                    x_2^{\top}-\mu_2^{\top}
+                \right)
+                \Sigma_{22}^{-1}
+                \left(
+                    x_2-\mu_2
+                \right)
+            \right)
+        }.
+    \end{aligned}
+    \label{eq:gaussian-cond-1}
+\end{equation}
+
+\begin{remark}
+    和前面的方法类似，我们需要将两个指数项相减之后，试图配方来得到一个新的二次型，以此来分析其高斯性。但这里是一个高维的配方，比较复杂。问题主要集中在协方差矩阵的逆上。当我们对矩阵求逆之后，它的形式就会变得非常复杂，导致配方的难度较大。
+    
+    为此，我们的想法是：对协方差矩阵进行分块对角化，把非对角线矩阵全部变为0，并保留 $\Sigma_{22}$ 不变。这样一来就能与分母直接抵消，大大降低复杂度。
+\end{remark}
+
+事实上，由于
+\begin{equation}
+   \begin{aligned}
+        &\quad
+        \begin{pmatrix}
+            I&-\Sigma_{12}\Sigma_{22}^{-1}\\
+            0&I
+        \end{pmatrix}
+        \begin{pmatrix}
+            \Sigma_{11}&\Sigma_{12}\\
+            \Sigma_{21}&\Sigma_{22}
+        \end{pmatrix}
+        \begin{pmatrix}
+            I&0\\
+            -\Sigma_{22}^{-1}\Sigma_{21}&I
+        \end{pmatrix}\\
+        &=
+        \begin{pmatrix}
+            \Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}&0\\
+            \Sigma_{21}&\Sigma_{22}
+        \end{pmatrix}
+        \begin{pmatrix}
+            I&0\\
+            -\Sigma_{22}^{-1}\Sigma_{21}&I
+        \end{pmatrix}\\
+        &=
+        \begin{pmatrix}
+            \Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}&0\\
+            0&\Sigma_{22}
+        \end{pmatrix}.
+   \end{aligned} 
+\end{equation}
+因此：
+\begin{equation}
+    \begin{pmatrix}
+        \Sigma_{11}&\Sigma_{12}\\
+        \Sigma_{21}&\Sigma_{22}
+    \end{pmatrix}^{-1}
+    =
+    \begin{pmatrix}
+        I&0\\
+        -\Sigma_{22}^{-1}\Sigma_{21}&I
+    \end{pmatrix}
+    \begin{pmatrix}
+        \left(\Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}\right)^{-1}&0\\
+        0&\Sigma_{22}^{-1}
+    \end{pmatrix}
+    \begin{pmatrix}
+        I&-\Sigma_{12}\Sigma_{22}^{-1}\\
+        0&I
+    \end{pmatrix}.
+\end{equation}
+
+至此，我们就可以写出\Eq{eq:gaussian-cond-1} 中的分子
+\begin{equation}
+    \begin{aligned}
+        &\quad
+        \begin{pmatrix}
+            x_1^{\top}-\mu_1^{\top}&x_2^{\top}-\mu_2^{\top}
+        \end{pmatrix}
+        \begin{pmatrix}
+            \Sigma_{11}&\Sigma_{12}\\
+            \Sigma_{21}&\Sigma_{22}
+        \end{pmatrix}^{-1}
+        \begin{pmatrix}
+            x_1-\mu_1\\x_2-\mu_2
+        \end{pmatrix}\\
+        &=
+        \begin{pmatrix}
+            x_1^{\top}-\mu_1^{\top}&x_2^{\top}-\mu_2^{\top}
+        \end{pmatrix}
+        \begin{pmatrix}
+            I&0\\
+            -\Sigma_{22}^{-1}\Sigma_{21}&I
+        \end{pmatrix}\\
+        &\quad
+        \begin{pmatrix}
+            \left(\Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}\right)^{-1}&0\\
+            0&\Sigma_{22}^{-1}
+        \end{pmatrix}\\
+        &\quad
+        \begin{pmatrix}
+            I&-\Sigma_{12}\Sigma_{22}^{-1}\\
+            0&I
+        \end{pmatrix}
+        \begin{pmatrix}
+            x_1-\mu_1\\x_2-\mu_2
+        \end{pmatrix}\\
+        &=
+        \begin{pmatrix}
+            x_1^{\top}-\mu_1^{\top}-\left(x_2^{\top}-\mu_2^{\top}\right)\Sigma_{22}^{-1}\Sigma_{21}
+            &x_2^{\top}-\mu_2^{\top}
+        \end{pmatrix}\\
+        &\quad
+        \begin{pmatrix}
+            \left(\Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}\right)^{-1}&0\\
+            0&\Sigma_{22}^{-1}
+        \end{pmatrix}\\
+        &\quad
+        \begin{pmatrix}
+            x_1-\mu_1-\Sigma_{22}^{-1}\Sigma_{21}\left(x_2-\mu_2\right)\\
+            x_2-\mu_2
+        \end{pmatrix}\\
+        &=
+        \left(
+            x_1^{\top}-\mu_1^{\top}-\left(x_2^{\top}-\mu_2^{\top}\right)\Sigma_{22}^{-1}\Sigma_{21}
+        \right)
+        \left(
+            \Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}
+        \right)^{-1}
+        \left(
+            x_1-\mu_1-\Sigma_{22}^{-1}\Sigma_{21}\left(x_2-\mu_2\right)
+        \right)\\
+        &\quad +
+        \left(
+            x_2^{\top}-\mu_2^{\top}
+        \right)
+        \Sigma_{22}^{-1}
+        \left(
+            x_2-\mu_2
+        \right).
+    \end{aligned}
+\end{equation}
+
+\begin{remark}
+    注意到，上式正好是两个二次型相加（都是形如 $\alpha^{\top}A\alpha$ 的形式），且第二个二次型正好就是\Eq{eq:gaussian-cond-1} 中的分母，二者直接抵消，只剩下第一个二次型。这恰好证明了条件分布的高斯性。
+\end{remark}
+
+观察上式中第一个二次型，由于我们研究的变量是 $x_1$，因此条件分布的均值为：
+\begin{equation}
+    \mathbb{E}[X_1\mid X_2]
+    =
+    \mu_1+\Sigma_{12}\Sigma_{22}^{-1}\left(X_2-\mu_2\right).
+\end{equation}
+协方差矩阵为：
+\begin{equation}
+    \Sigma_{X_1\mid X_2}
+    =
+    \Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}.
+\end{equation}
+至此，我们就可以写出条件分布概率密度 \Eq{eq:gaussian-cond-1} 的最终形式：
+\begin{equation}
+    \begin{aligned}
+        f_{X_1\mid X_2}(x_1\mid x_2)
+        &=
+        \mathcal{N}\left(
+            \mu_1+\Sigma_{12}\Sigma_{22}^{-1}\left(x_2-\mu_2\right),
+            \Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}
+        \right).
+    \end{aligned}
+    \label{eq:gaussian-cond-2}
+\end{equation}
+
+\paragraph{对条件期望的深入讨论}从\Eq{eq:gaussian-cond-2} 中我们可以看到，条件分布的均值实际上是 $X_1$ 的均值 $\mu_1$ 加上一个修正项 $\Sigma_{12}\Sigma_{22}^{-1}\left(x_2-\mu_2\right)$。我们来解释一下这个修正项的含义。
+
+我们用一维的形式来做解释：
+\begin{equation}
+    \mathbb{E}[X_1\mid X_2]
+    =
+    \mu_1+\frac{\sigma_{12}}{\sigma_{22}}\left(x_2-\mu_2\right).
+\end{equation}
+可以看到，分子是互相关，分母是自相关，这正好是一个投影的形式。这是因为 $X_1$ 在 $X_2$ 上的投影系数为：
+\begin{equation}
+    \begin{aligned}
+        \beta
+        &=
+        \frac{\langle X_1-\mu_1,X_2- \mu_2\rangle}{\langle X_2-\mu_2,X_2- \mu_2\rangle}\\
+        &=\frac{\sigma_{21}}{\sigma_{22}}.
+    \end{aligned}
+\end{equation}
+因此，条件期望的均值实际上就是原来 $X_1$ 的均值 $\mu_1$ 加上条件 $X_2$ 的一些信息，这些信息就是变量 $X_1$ 投影到条件 $X_2$ 上的结果。
+
+\paragraph{高斯分布下最优估计是线性的}在\Example{example:mse} 中，我们证明了条件期望 $\mathbb{E}[X_1\mid X_2]$ 是均方距离意义下的最优估计(optimal estimator)，即
+\begin{equation}
+    \arg\min_{g\in\mathcal{G}} \mathbb{E}\left[X_1-g(X_2)\right]^2=\mathbb{E}[X_1\mid X_2].
+\end{equation}
+其中，$\mathcal{G}$ 是所有可测函数的集合。
+
+同时，下面的引理说明了投影操作是均方距离意义下的最优线性估计 (optimal linear estimator)。引理的证明见第 \ref{proof:optimal-linear-imator} 小节。
+\begin{lemma}
+    \label{lemma:optimal-linear-imator}
+    对于任意的线性函数 $g$，都有：
+    \begin{equation}
+        \arg\min_{g\in\mathcal{L}} \mathbb{E}\left[X_1-g(X_2)\right]^2=\mu_1+\frac{\sigma_{12}}{\sigma_{22}}\left(x_2-\mu_2\right).
+    \end{equation}
+    其中，$\mathcal{L}$ 是所有仿射函数的集合，即形如 $g(X_2)=a+bX_2$ 的函数。
+\end{lemma}
+
+因此，在高斯分布的条件下，最优估计就是最优线性估计，这二者是等价的。这是高斯分布所独有的性质，线性的就是最好的。
+
+\paragraph{对条件协方差的深入讨论}同样对条件协方差 $\Sigma_{X_1\mid X_2}$ 进行一些讨论：
+\begin{equation}
+    \Sigma_{X_1\mid X_2}
+    =
+    \Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}.
+\end{equation}
+同样的，这个条件协方差也是在原来的协方差矩阵 $\Sigma_{11}$ 上减去一个修正项 $\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$。
+
+直观上，当我们增加了条件 $X_2$ 之后，协方差应当变小。这是因为条件相当于引入了先验知识 $X_2$，就会使得随机变量的随机性变小，因此协方差也应变小。
+
+为了表示一个协方差矩阵是变大还是变小，我们来分析其半正定性。容易看出，$\Sigma_{11}$ 和 $\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$ 都是半正定的，而二者相减后仍然是半正定的。我们考虑一维情况：$\sigma_{11}-\sigma_{12}^2/\sigma_{22}$，根据柯西不等式，这个一定非负。这样一来，当我们减去修正项之后，我们就可以说协方差矩阵“变小”了。
+
+\section{高斯与非线性}
+
+我们已经深入研究了高斯分布的线性性 (linearity)。\Property{property:linearity}指出，当一个高斯变量 $X\sim\mathcal{N}(\mu,\Sigma)$ 输入线性系统 $Y=AX$，则得到的输出 $Y\sim\mathcal{N}(A\mu,A\Sigma A^T)$ 也是一个高斯变量。现在我们希望进一步研究高斯过程经过非线性系统后的性质。
+
+考虑高斯过程 $X(t)$，经过一个非线性系统 $g$ 后得到输出 $Y(t)=g(X(t))$。这里的 $g$ 需要同时满足非线性性和无记忆性。显然，在一般情况下，$Y(t)$ 不再是一个高斯过程，但我们仍然能够得到 $Y(t)$ 的一些认识，例如它的均值 $\mathbb E[Y(t)]$ 和相关函数 $R_Y(t,s)=\mathbb E[Y(t)Y(s)]$。
+
+\subsection{几种常见的非线性系统}
+
+下面我们对几种非线性的情况进行讨论研究。
+
+\begin{example}[平方非线性]
+考虑宽平稳高斯过程 $X(t)$，均值 $\mathbb E[X(t)]=0$。我们希望研究 $Y(t)=X^2(t)$ 的性质。
+\end{example}
+
+显然，由于 $Y(t)\geq 0$，因此 $Y(t)$ 一定不是一个高斯过程。由于 $X(t)$ 是宽平稳的，因此我们有：
+\begin{equation}
+    \mathbb{E}[Y(t)]=\mathbb{E}[X^2(t)]=R_X(0)
+\end{equation}
+
+考虑 $Y(t)$ 的相关函数：
+\begin{equation}
+    \begin{aligned}
+        R_Y(t,s)
+        &=\mathbb E[Y(t)Y(s)]\\
+        &=\mathbb E[X^2(t)X^2(s)]
+    \end{aligned}
+\end{equation}
+
+下面的引理给出了计算多个随机变量高阶矩的一种方式。
+\begin{proposition}
+    \label{prop:multi-moment}
+    对于任意的 $n$ 维随机变量 $X=(X_1,\dots,X_n)^T$，有：
+    \begin{equation}
+        \mathbb{E}\left[
+            X_1^{\alpha_1}\cdots X_n^{\alpha_n}
+        \right]
+        =
+        \left.
+        \frac{1}{j^{\alpha_1+\cdots+\alpha_n}}
+        \frac{\partial^{\alpha_1+\cdots+\alpha_n}}{
+            \partial\omega_1^{\alpha_1}\cdots\partial\omega_n^{\alpha_n}
+        }
+        \phi_X(\omega)
+        \right| _{\omega_1=\cdots=\omega_n=0}.
+        \label{eq:moment}
+\end{equation}
+\end{proposition}
+\begin{proof}[prop:multi-moment]
+    这个式子虽然看起来复杂，但实际上很好理解。考虑到 $\phi_X(\omega)$ 是一个指数函数，当我们对 $\omega_1$ 求一次导，相当于增加了一个常数 $jX_1$，而指数项完全不变。因此，我们可以知道：
+    \begin{equation}
+        \frac{\partial^{\alpha_1+\cdots+\alpha_n}}{
+            \partial\omega_1^{\alpha_1}\cdots\partial\omega_n^{\alpha_n}
+        }
+        \phi_X(\omega)
+        =
+        \mathbb{E}\left[
+            j^{\alpha_1+\cdots+\alpha_n}
+            X_1^{\alpha_1}\cdots X_n^{\alpha_n}
+            \exp\left(j\left(
+                \omega_1X_1+\cdots+\omega_nX_n
+            \right)\right)
+        \right].
+    \end{equation}
+    然后，我们令 $\omega_1=\cdots=\omega_n=0$，就能把整个指数项消掉。最后，再把 $j^{\alpha_1+\cdots+\alpha_n}$ 除过去，就能够得到结论。
+\end{proof}
+
+回到我们的问题上。前面我们已经推导了 $n$ 维高斯变量 $X\sim\mathcal{N}(\mu,\Sigma)$ 的特征函数，其形式如\Eq{eq:gaussian-char} 所示。在我们的问题上，我们需要考虑 $n=4$ 的情况。由于 $X(t)$ 的均值为0，因此上面的特征函数可以进一步化简为一个指数上方二次型：
+\begin{equation}
+    \phi_X(\omega)
+    =
+    \exp\left(-\frac{1}{2}\omega^T\Sigma\omega\right)
+    =
+    \exp\left(
+        -\frac{1}{2}
+        \sum_{i,j=1}^4\Sigma_{ij}\omega_i\omega_j
+    \right).
+\end{equation}
+代入\Eq{eq:moment}，我们可以得到：
+\begin{equation}
+    \mathbb{E}[X_1X_2X_3X_4]
+    =
+    \mathbb{E}[X_1X_2]\mathbb{E}[X_3X_4]
+    +
+    \mathbb{E}[X_1X_3]\mathbb{E}[X_2X_4]
+    +
+    \mathbb{E}[X_1X_4]\mathbb{E}[X_2X_3].
+    \label{eq:moment-4}
+\end{equation}
+
+四阶的过程比较繁琐，我们在第 \ref{apd:moment-2} 小节中给出了一个二阶的推导过程。
+\begin{remark}
+    需要特别指出的是，这个结论是可以推广的。
+    
+    $n$ 个均值为 0 的随机变量（$n$ 为偶数）之积的期望 $\mathbb{E}[X_1\cdots X_n]$ 也可以写成上面的形式，总共有 $(n-1)!!$ 项求和，每一项都是 $n/2$ 个二阶矩 $\mathbb{E}[X_iX_j]$ 之积，其下标正好覆盖了 $1,\dots,n$。
+\end{remark}
+
+现在我们终于可以计算平方非线性系统输出的相关函数了。
+\begin{equation}
+    \begin{aligned}
+        R_Y(t,s)
+        &=\mathbb E[X^2(t)X^2(s)]\\
+        &=
+        \mathbb E[X^2(t)]\mathbb E[X^2(s)]+2\left(\mathbb E[X(t)X(s)]\right)^2\\
+        &=
+        R_X^2(0)+2R_X^2(t-s).
+    \end{aligned}
+\end{equation}
+
+\begin{example}[硬限幅器]
+   考虑均值为 0 的高斯过程 $X(t)$。硬限幅器 (Hard Limiter) 也称为取极器 (polarizer)，其输出为：
+    \begin{equation}
+        Y(t)=\mathrm{sgn}(X(t))=
+        \begin{cases}
+            1,&X(t) > 0\\
+            -1,&X(t) < 0
+        \end{cases}.
+    \end{equation} 
+\end{example}
+显然，我们有
+\begin{equation}
+    \begin{aligned}
+        \mathbb{E}[Y(t)]
+        &=
+        \Pr(Y(t)=1)-\Pr(Y(t)=-1)\\
+        &=
+        \Pr(X(t) > 0)-\Pr(X(t) < 0)\\
+        &=
+        0.
+    \end{aligned}
+\end{equation}
+
+我们来研究一下限幅器输出的相关函数。根据定义，
+\begin{equation}
+    \begin{aligned}
+        R_Y(t,s)
+        &=\mathbb E[Y(t)Y(s)]\\
+        &=
+        \Pr(X(t)X(s) > 0) - \Pr(X(t)X(s) > 0)\\
+        &=
+        2\Pr(X(t)X(s) > 0)-1,
+    \end{aligned}
+\end{equation}
+因此，我们需要求一个二维（均值为 0 的）高斯变量大于 0 的概率。其中，变量的密度函数为：
+\begin{equation}
+    f_{X_1,X_2}(x_1,x_2)
+    =
+    \frac{1}{2\pi\sigma_1\sigma_2\sqrt{1-\rho^2}}
+    \exp\left(
+        -\frac{1}{2\left(1-\rho^2\right)}
+        \left(
+            \left(\frac{x_1}{\sigma_1}\right)^2+
+            \left(\frac{x_2}{\sigma_2}\right)^2-
+            2\rho \left(\frac{x_1}{\sigma_1}\right)\left(\frac{x_2}{\sigma_2}\right)
+        \right)
+    \right).
+\label{eq:pdf}
+\end{equation}
+
+我们要求 $\Pr(X(t)X(s) > 0)$，相当于在一三象限上对 $f_{X_1,X_2}$ 积分。由于均值为 0，因此在一、三象限上的积分值是相同的。因此：
+\begin{equation}
+    \begin{aligned}
+        \Pr(X(t)X(s) > 0)
+        &=
+        \left(
+        \int_{0}^{\infty}
+        \int_{0}^{\infty}
+        +
+        \int_{-\infty}^{0}
+        \int_{-\infty}^{0}
+        \right)
+        f_{X_1,X_2}(x_1,x_2)
+        \mathrm{d}x_1\mathrm{d}x_2\\
+        &=
+        2
+        \int_{0}^{\infty}
+        \int_{0}^{\infty}
+        f_{X_1,X_2}(x_1,x_2)
+        \mathrm{d}x_1\mathrm{d}x_2.
+    \end{aligned}
+\end{equation}
+
+这个积分的过程比较繁琐但难度不高，总的来说就是不断地使用积分换元。最终的结果为：
+\begin{equation}
+    \Pr(X(t)X(s) > 0)=\frac{1}{2}+\frac{1}{\pi}\arcsin\rho.
+    \label{eq:limiter}
+\end{equation}
+其中，$\rho$ 是 $X(t)$ 和 $X(s)$ 之间的相关系数。完整的积分过程见第 \ref{apd:arcsin-law} 小节。
+
+\Eq{eq:limiter} 在概率论中称为\textbf{反正弦率} (Arcsin Law)。通过画出概率密度的等高线图，我们可以一目了然地看出这个结论。二元高斯分布的等高线图是一个椭圆，而相关系数 $\rho$ 则决定了椭圆旋转的方向。我们所求的 $\Pr(X(t)X(s) >  0)$ 正好是椭圆在第一、第三象限的面积 $S$。
+\begin{center}
+    \includegraphics[width=\textwidth]{pics/arcsin.png}
+\end{center}
+\begin{itemize}
+    \item 当 $\rho=0$ 时，两个随机变量独立，椭圆的长轴落在坐标轴上，此时面积 $S=\frac{1}{2}$。
+    \item 当 $\rho >  0$ 时，椭圆的长轴位于一三象限，此时面积 $S >  \frac{1}{2}$。
+    \item 当 $\rho <  0$ 时，椭圆的长轴位于二四象限，此时面积 $S <  \frac{1}{2}$。
+\end{itemize}
+
+至此，我们就得出了硬限幅器输出的相关函数：
+\begin{equation}
+    R_Y(t,s)
+    =
+    2\Pr(X(t)X(s) >  0)-1
+    =
+    \frac{2}{\pi}\arcsin\rho.
+\end{equation}
+注意到，相关系数的定义为：
+\begin{equation}
+    \rho=\frac{\mathbb{E}[X_1X_2]}{\sqrt{\mathbb{E}[X_1^2]\mathbb{E}[X_2^2]}}.
+\end{equation}
+因此，对于宽平稳随机过程来说，我们有：
+\begin{equation}
+    R_Y(t,s)
+    =
+    \frac{2}{\pi}\arcsin\rho
+    =
+    \frac{2}{\pi}
+    \arcsin\left(\frac{R_X(t-s)}{R_X(0)}\right).
+\end{equation}
+
+\begin{example}[指数/三角函数族]对于指数和三角函数族，我们可以利用特征函数简单地求解。事实上，
+\begin{equation}
+\begin{aligned}
+    \mathbb{E}[\exp(X(t))\exp(X(s))]
+    &=\mathbb{E}[\exp(X(t)+X(s))]\\
+    &=\mathbb{E}[\exp(j\cdot(-j)\cdot X(t)+j\cdot(-j)\cdot X(s))]\\
+    &=
+    \phi_{X(t),X(s)}(-j,-j).
+\end{aligned}
+\end{equation}
+回顾 $n$ 元高斯分布的特征函数为
+\begin{equation}
+    \phi_X(\omega)
+    =\exp\left(
+    j\omega^T\mu
+    -\frac{1}{2}\omega^T\Sigma\omega
+    \right).
+\end{equation}
+当 $n=2$ 时，
+\begin{equation}
+    \Sigma=
+    \begin{pmatrix}
+        \sigma_1^2 & \rho\sigma_1\sigma_2 \\
+        \rho\sigma_1\sigma_2 & \sigma_2^2
+    \end{pmatrix}.
+\end{equation}
+代入 $\mu=0$ 和 $\Sigma$ 后我们得到：
+\begin{equation}
+    \phi_{X_1,X_2}(\omega_1,\omega_2)
+    =\exp\left(
+    -\frac{1}{2}
+    \left(
+        \sigma_1^2\omega_1^2
+        +2\rho\sigma_1\sigma_2\omega_1\omega_2
+        +\sigma_2^2\omega_2^2
+    \right)
+    \right).
+\end{equation}
+因此，
+\begin{equation}
+\begin{aligned}
+    \mathbb{E}[\exp(X(t))\exp(X(s))]
+    &=\mathbb{E}[\exp(X(t)+X(s))]\\
+    &=
+    \phi_{X(t),X(s)}(-j,-j)\\
+    &=
+    \exp\left(
+    \frac{1}{2}
+    \left(
+        \sigma_1^2
+        +2\rho\sigma_1\sigma_2
+        +\sigma_2^2
+    \right)
+    \right).
+\end{aligned}
+\end{equation}
+
+对于三角函数族的非线性系统，我们都可以通过欧拉公式将其全部转为指数函数来求解。
+\end{example}
+
+\subsection{Price 定理}
+
+通过上面的内容，我们能够感受到求解非线性问题的困难。即使这是一个简单的非线性函数（如平方函数、符号函数），我们都需要非常大的功夫来了解其输出的性质。下面我们介绍 Price 定理，它可以帮助我们更好地处理非线性的问题。
+
+\begin{theorem}[Price]
+    \label{thm:Price}
+    若 $(X_1,X_2)\sim\mathcal{N}(0,0,\sigma_1,\sigma_2,\rho)$，则对任意的非线性函数 $g(x_1,x_2)$ 都有：
+    \begin{equation}
+        \label{eq:Price}
+        \frac{\partial\mathbb{E}[g(X_1,X_2)]}{\partial\rho}
+        =
+        \sigma_1\sigma_2\mathbb{E}\left[
+            \frac{\partial^2 g}{\partial x_1\partial x_2}(X_1,X_2)
+        \right]
+    \end{equation}
+\end{theorem}
+\begin{proof}[thm:Price]
+    根据定义，我们有
+    \begin{equation}
+        \mathbb{E}[g(X_1,X_2)]
+        =
+        \int_{-\infty}^{\infty}
+        \int_{-\infty}^{\infty}
+        g(x_1,x_2)
+        f_{X_1,X_2}(x_1,x_2)
+        \mathrm{d}x_1\mathrm{d}x_2.
+    \end{equation}
+
+    \Eq{eq:pdf} 中给出了概率密度函数 $f_{X_1,X_2}$ 的形式。可以看到，这里面的 $\rho$ 分散在各个地方。Price 定理需要将期望对 $\rho$ 取偏导数，在这个形式下非常难做。这个困难的根源在于，在概率密度函数中我们需要对协方差矩阵求逆，这就导致了 $\rho$ 出现在多个地方。因此，我们不想求这个逆。
+    
+    幸运的是，我们确实有工具可以不求逆的情况下表示概率密度，这就是特征函数：
+    \begin{equation}
+        \phi_{X_1,X_2}(\omega_1,\omega_2)
+        =\exp\left(
+        -\frac{1}{2}
+        \left(
+            \sigma_1^2\omega_1^2
+            +2\rho\sigma_1\sigma_2\omega_1\omega_2
+            +\sigma_2^2\omega_2^2
+        \right)
+        \right).
+    \end{equation}
+    更重要的是，我们知道特征函数与概率密度正好是一对傅里叶变换对：
+    \begin{equation}
+        f_{X_1,X_2}(x_1,x_2)
+        =
+        \int_{-\infty}^{\infty}
+        \int_{-\infty}^{\infty}
+        \phi_{X_1,X_2}(\omega_1,\omega_2)
+        \exp\left(
+            -j(\omega_1x_1+\omega_2x_2)
+        \right)
+        \mathrm{d}\omega_1\mathrm{d}\omega_2.
+    \end{equation}
+    将上式代入得：
+    \begin{equation}
+        \begin{aligned}
+            \mathbb{E}[g(X_1,X_2)]
+            &=
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            g(x_1,x_2)
+            f_{X_1,X_2}(x_1,x_2)
+            \mathrm{d}x_1\mathrm{d}x_2\\
+            &=
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            g(x_1,x_2)
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            \phi_{X_1,X_2}(\omega_1,\omega_2)
+            \exp\left(
+                -j(\omega_1x_1+\omega_2x_2)
+            \right)
+            \mathrm{d}\omega_1\mathrm{d}\omega_2
+            \mathrm{d}x_1\mathrm{d}x_2.
+        \end{aligned}
+    \end{equation}
+
+    在上面这一大串表达式中，$\rho$ 就只出现在特征函数的交叉项中，我们非常好求导。注意到：
+    \begin{equation}
+        \frac{\partial \phi_{X_1,X_2}(\omega_1,\omega_2)}{\partial \rho}
+        =
+        (-\sigma_1\sigma_2\omega_1\omega_2)\phi_{X_1,X_2}(\omega_1,\omega_2).
+    \end{equation}
+    因此，我们有：
+    \begin{equation}
+        \begin{aligned}
+            &\quad\ \frac{\partial \mathbb{E}[g(X_1,X_2)]}{\partial \rho}\\
+            &=
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            g(x_1,x_2)
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            \frac{\partial \phi_{X_1,X_2}(\omega_1,\omega_2)}{\partial \rho}
+            \exp\left(
+                -j(\omega_1x_1+\omega_2x_2)
+            \right)
+            \mathrm{d}\omega_1\mathrm{d}\omega_2
+            \mathrm{d}x_1\mathrm{d}x_2\\
+            &=
+            \sigma_1\sigma_2
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            g(x_1,x_2)
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            (-\omega_1\omega_2)
+            \phi_{X_1,X_2}(\omega_1,\omega_2)
+            \exp\left(
+                -j(\omega_1x_1+\omega_2x_2)
+            \right)
+            \mathrm{d}\omega_1\mathrm{d}\omega_2
+            \mathrm{d}x_1\mathrm{d}x_2\\
+            &=
+            \sigma_1\sigma_2
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            g(x_1,x_2)
+            \frac{\partial^2 }{\partial x_1\partial x_2}
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            \phi_{X_1,X_2}(\omega_1,\omega_2)
+            \exp\left(
+                -j(\omega_1x_1+\omega_2x_2)
+            \right)
+            \mathrm{d}\omega_1\mathrm{d}\omega_2
+            \mathrm{d}x_1\mathrm{d}x_2\\
+            &=
+            \sigma_1\sigma_2
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            g(x_1,x_2)
+            \frac{\partial^2 }{\partial x_1\partial x_2}
+            f_{X_1,X_2}(x_1,x_2)
+            \mathrm{d}x_1\mathrm{d}x_2\\
+            &=
+            \sigma_1\sigma_2
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            \frac{\partial^2 g(x_1,x_2)}{\partial x_1\partial x_2}
+            f_{X_1,X_2}(x_1,x_2)
+            \mathrm{d}x_1\mathrm{d}x_2\\
+            &=
+            \sigma_1\sigma_2\mathbb{E}\left[
+                \frac{\partial^2 g}{\partial x_1\partial x_2}(X_1,X_2)
+            \right].
+        \end{aligned}
+    \end{equation}
+    得证。
+\end{proof}
+
+\paragraph{利用 Price 定理求解非线性系统}
+
+利用 Price 定理，我们可以非常方便地求解非线性系统输出的相关函数。
+
+\begin{takeaway}
+    Price 定理三步曲：
+    \begin{enumerate}
+        \item 确定非线性函数 $g(x_1,x_2)$。
+        \item 计算 $g$ 的二阶偏导数，求出 \Eq{eq:Price} 的右侧。
+        \item 求解关于 $\rho$ 的偏微分方程。为此需要求出 $\rho=0$（即 $X_1$ 和 $X_2$ 独立）时的期望 $\mathbb{E}[g(X_1,X_2)]$ 作为初值。
+    \end{enumerate}
+\end{takeaway}
+
+\begin{example}[平方非线性]
+    令非线性变换为 $g(x_1,x_2)=x_1^2x_2^2$，则相关函数可以写为：
+    \begin{equation}
+        \begin{aligned}
+            R_Y(t,s)
+            &=\mathbb{E}[Y(t)Y(s)]\\
+            &=\mathbb{E}[
+                X(t)^2
+                X(s)^2
+            ]\\
+            &=\mathbb{E}[
+                g(X(t),X(s))
+            ].
+        \end{aligned}
+    \end{equation}
+    下面我们求 $g$ 的二阶偏导数：
+    \begin{equation}
+        \frac{\partial^2 g}{\partial x_1\partial x_2}
+        =4x_1x_2.
+    \end{equation}
+    代入 Price 定理的右边有：
+    \begin{equation}
+        \sigma_1\sigma_2\mathbb{E}\left[
+        \frac{\partial^2 g}{\partial x_1\partial x_2}(X_1,X_2)
+        \right]\\
+        =4\sigma_1\sigma_2
+        \mathbb{E}\left[
+        X_1X_2
+        \right].
+    \end{equation}
+    注意到：
+    \begin{equation}
+    \begin{aligned}
+        \rho
+        &=
+        \frac{\mathbb{E}[X_1X_2]}{\sqrt{\mathbb{E}[X_1^2]\mathbb{E}[X_2^2]}}\\
+        &=
+        \frac{\mathbb{E}[X_1X_2]}{\sigma_1\sigma_2}.
+    \end{aligned}
+    \end{equation}
+    因此，
+    \begin{equation}
+        \begin{aligned}
+            \sigma_1\sigma_2\mathbb{E}\left[
+            \frac{\partial^2 g}{\partial x_1\partial x_2}(X_1,X_2)
+            \right]
+            &=4\sigma_1\sigma_2
+            \mathbb{E}\left[
+            X_1X_2
+            \right]\\
+            &=4\sigma_1^2\sigma_2^2\rho\\
+            &=\frac{\partial\mathbb{E}[g(X_1,X_2)]}{\partial\rho}.
+        \end{aligned}
+    \end{equation}
+    
+    注意 $\mathbb{E}[g(X_1,X_2)]$ 这里是一个关于 $\rho$ 的函数，我们还需要一个初值才能求解这个偏微分方程。当 $\rho=0$ 时，$X_1$ 和 $X_2$ 独立，此时有：
+    \begin{equation}
+        \begin{aligned}
+            \left.\mathbb{E}[g(X_1,X_2)]\right|_{\rho=0}
+            &=
+            \mathbb{E}[X_1^2]\mathbb{E}[X_2^2]\\
+            &=\sigma_1^2\sigma_2^2.
+        \end{aligned}
+    \end{equation}
+    因此，两边积分后得到：
+    \begin{equation}
+    \begin{aligned}
+        \mathbb{E}[g(X_1,X_2)]
+        &=2\sigma_1^2\sigma_2^2\rho^2+\sigma_1^2\sigma_2^2\\
+        &=2\mathbb{E}[X_1X_2]^2+\mathbb{E}[X_1^2]\mathbb{E}[X_2^2]
+    \end{aligned}
+    \end{equation}
+    由于 $X(t)$ 是宽平稳的，我们能够直接求出相关函数：
+    \begin{equation}
+        \begin{aligned}
+            R_Y(t,s)
+            &=\mathbb{E}[
+                g(X(t),X(s))
+            ]\\
+            &=
+            2\mathbb{E}[X(t)X(s)]^2+\mathbb{E}[X^2(t)]\mathbb{E}[X^2(s)]\\
+            &=
+            2R_X^2(t-s)+R_X^2(0)
+        \end{aligned}
+    \end{equation}
+\end{example}
+
+\begin{example}[硬限幅器]
+    令非线性变换为 $g(x_1,x_2)=\mathrm{sgn}(x_1)\mathrm{sgn}(x_2)$，则相关函数可以写为：
+    \begin{equation}
+        \begin{aligned}
+            R_Y(t,s)
+            &=\mathbb{E}[Y(t)Y(s)]\\
+            &=\mathbb{E}[
+                \mathrm{sgn}(X(t))
+                \mathrm{sgn}(X(s))
+            ]\\
+            &=\mathbb{E}[
+                g(X(t),X(s))
+            ].
+        \end{aligned}
+    \end{equation}
+    下面我们求 $g$ 的二阶偏导数。注意到符号函数的导函数为：
+    \begin{equation}
+        \frac{\mathrm{d}}{\mathrm{d}x}\mathrm{sgn}(x)=2\delta(x).
+    \end{equation}
+    因此，我们有：
+    \begin{equation}
+        \frac{\partial^2 g}{\partial x_1\partial x_2}
+        =4\delta(x_1)\delta(x_2).
+    \end{equation}
+    代入 Price 定理的右边有：
+    \begin{equation}
+        \begin{aligned}
+            \sigma_1\sigma_2\mathbb{E}\left[
+            \frac{\partial^2 g}{\partial x_1\partial x_2}(X_1,X_2)
+            \right]
+            &=\sigma_1\sigma_2
+            \mathbb{E}\left[
+            4\delta(X_1)\delta(X_2)
+            \right]\\
+            &=
+            \sigma_1\sigma_2
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            \frac{1}{2\pi\sigma_1\sigma_2\sqrt{1-\rho^2}}
+            4\delta(x_1)\delta(x_2)
+            \exp\left(
+                \cdots
+            \right)
+            \mathrm{d}x_1\mathrm{d}x_2\\
+            &=
+            \int_{-\infty}^{\infty}
+            \int_{-\infty}^{\infty}
+            \frac{2}{\pi\sqrt{1-\rho^2}}
+            \delta(x_1)\delta(x_2)
+            \exp\left(
+                \cdots
+            \right)
+            \mathrm{d}x_1\mathrm{d}x_2.
+        \end{aligned}
+    \end{equation}
+    上面的式子看起来很复杂，但其实非常好算。注意到，当且仅当 $x_1=x_2=0$ 时，$\delta(x_1)\delta(x_2)\neq 0$，而此时指数项内直接为 0，因此整个指数的值为 1。也就是说，上式可以立即写为：
+    \begin{equation}
+    \begin{aligned}
+        \sigma_1\sigma_2\mathbb{E}\left[
+            \frac{\partial^2 g}{\partial x_1\partial x_2}(X_1,X_2)
+        \right]
+        &=\frac{2}{\pi}\frac{1}{\sqrt{1-\rho^2}}\\
+        &=\frac{\partial\mathbb{E}[g(X_1,X_2)]}{\partial\rho}.
+    \end{aligned}
+    \end{equation}
+    这相当于要求一个偏微分方程
+    \begin{equation}
+        \frac{\partial\mathbb{E}[g(X_1,X_2)]}{\partial\rho}
+        =
+        \frac{2}{\pi}\frac{1}{\sqrt{1-\rho^2}}.
+    \end{equation}
+    注意到，当 $\rho=0$ 时，$X_1$ 和 $X_2$ 独立，此时有：
+    \begin{equation}
+        \begin{aligned}
+            \left.\mathbb{E}[g(X_1,X_2)]\right|_{\rho=0}
+            &=
+            \mathbb{E}[\mathrm{sgn}(X_1)]\mathbb{E}[\mathrm{sgn}(X_2)]\\
+            &=0.
+        \end{aligned}
+    \end{equation}
+    因此，两边积分之后就有
+    \begin{equation}
+        \mathbb{E}[g(X_1,X_2)]=\frac{2}{\pi}\arcsin\rho.
+    \end{equation}
+    直接就能得到反正弦率。
+\end{example}
+
+\begin{example}[ReLU]
+    令 $g(x_1,x_2)=\mathrm{ReLU}(x_1)\mathrm{ReLU}(x_2)$。注意到 ReLU 的导数是阶跃函数 $U(x)$，因此：
+    \begin{equation}
+        \frac{\partial^2 g}{\partial x_1\partial x_2}
+        =U(x_1)U(x_2).
+    \end{equation}
+    因此：
+    \begin{equation}
+        \begin{aligned}
+            \mathbb{E}\left[
+            \frac{\partial^2 g}{\partial x_1\partial x_2}(X_1,X_2)
+            \right]
+            &=\Pr(X_1 < 0,X_2 < 0)\\
+            &=\frac{1}{4}+\frac{1}{2\pi}\arcsin\rho.
+        \end{aligned}
+    \end{equation}
+    根据 Price 定理，我们有：
+    \begin{equation}
+        \frac{\partial\mathbb{E}[g(X_1,X_2)]}{\partial\rho}
+        =
+        \sigma_1\sigma_2\left(
+            \frac{1}{4}+\frac{1}{2\pi}\arcsin\rho
+        \right).
+    \end{equation}
+    由分部积分法，我们有：
+    \begin{equation}
+        \begin{aligned}
+            \int\arcsin\rho\mathrm{d}\rho
+            &=
+            \rho\arcsin\rho-\int\rho\mathrm{d}\arcsin\rho\\
+            &=
+            \rho\arcsin\rho-\int\frac{\rho}{\sqrt{1-\rho^2}}\mathrm{d}\rho\\
+            &=
+            \rho\arcsin\rho+\sqrt{1-\rho^2}.
+        \end{aligned}
+    \end{equation}
+    因此，我们有：
+    \begin{equation}
+        \mathbb{E}[g(X_1,X_2)]
+        =
+        \sigma_1\sigma_2\left(
+            \frac{1}{4}\rho+\frac{1}{2\pi}\left(\rho\arcsin\rho+\sqrt{1-\rho^2}\right)
+        \right)+C.
+    \end{equation}
+\end{example}
+
+\section{高斯过程的应用}
+
+\begin{takeaway}
+    本节介绍高斯过程的各种应用，主要包括：
+    \begin{enumerate}
+        \item 物理扩散 (\Example{example:physical_diffusion})：爱因斯坦奇迹年三大论文之一，建立了布朗运动的理论统计模型。
+        \item 最大熵分布 (\Example{example:max_entropy})：求解各种条件下具有最大信息熵的随机变量。
+        \item 随机变量之和的渐近行为 (\Example{example:random_variable_sum_limit})：介绍了三大定理：中心极限定理、大数定律、重对数律。
+        \item 随机游动 (\Example{example:random_walk})：分析了一维随机游动在某个时间点上的分布。
+        \item DDPM (\Example{example:ddpm})：推导了 Diffusion 模型的理论基础。
+        \item 判别分析 (\Example{example:discrim_analysis})：分类问题的高斯建模，介绍了马氏距离、最大后验分类、最近中心分类和 Softmax 分类。
+        \item 高斯过程回归 (\Example{example:gaussian_process_regression})：回归问题的高斯建模，介绍了核方法以及 Mercer 定理用于判断函数是否为核函数。
+        \item 布朗运动在金融学中的应用 (\Example{example:brownian_motion_in_finance})：从 Samuelson 的集合布朗运动，到 Ito 公式和随机微积分，最后引入期权定价的 Black-Scholes 方程。
+    \end{enumerate}
+\end{takeaway}
+
+\begin{example}[物理扩散]
+    \label{example:physical_diffusion}
+    首先，我们先从物理的角度上来谈谈扩散 (physical diffusion) 这个概念。值得一提的是，物理意义上的扩散和人工智能中的扩散模型其实本质上是一样的，这一点我们在后续的内容中会进行介绍，但在这一节中，我们主要关注与物理上的扩散过程。
+    
+    扩散过程可以理解为：我们有一根粗细可以忽略的管子，其中充满了水。当我在水管的某个位置滴入一滴墨水，墨水分子会在水中逐渐地扩散。随着时间的推移，墨水分子在水中会形成某种分布。我们可以想象，这个分布会是一个钟形曲线，中心区域的浓度较高，而边缘区域的浓度较低，这恰好和高斯分布的概率密度函数非常相似。下面我们将通过对这个物理系统进行建模，严格地展示墨水分子扩散得到的分布就是高斯分布。
+\end{example}
+
+我们用一个二元函数 $f(x,t)$ 来表征系统在时间 $t$、在位置 $x$ 处的粒子数量。下面我们来描述这个粒子在水中的扩散过程。我们固定位置 $x$，考察在经过一段时间 $\tau$ 后，粒子数量的变化。我们知道这个变化肯定来源于其他地方的粒子进入 $x$，又或者是 $x$ 中的粒子去到其他地方。因此，这个地方的粒子数量的改变量就是在 $\tau$ 这段时间内，每一个位置 $y$ 上的粒子数量的改变量的总和：
+\begin{equation}
+    f(x,t+\tau)=\int_{-\infty}^{\infty}f(x-y,t)\rho(\tau,y)\mathrm{d}y.
+    \label{eq:diffusion-integral}
+\end{equation}
+其中，$\rho(\tau,y)$ 是在位置 $x-y$ 处经过时间 $\tau$ 运动到位置 $x$ 的粒子数量的比例。
+
+\Eq{eq:diffusion-integral} 是对扩散的一种积分表达，这是一种典型的统计力学的方法，因为它并不是单独地对每个粒子进行研究，而是研究粒子的总数。然而，这个积分方程比较难解。因此一种直观的想法是对 $\tau$ 进行展开，因为时间间隔 $\tau$ 是一个很小的区间。对于方程左边：
+\begin{equation}
+    f(x,t+\tau)= f(x,t)+\tau\frac{\partial f}{\partial t}+o(\tau).
+\end{equation}
+对于方程右边，我们对 $y$ 进行展开：
+\begin{equation}
+    \int_{-\infty}^{\infty}f(x-y,t)\rho(\tau,y)\mathrm{d}y=
+    \int_{-\infty}^{\infty}\left( f(x,t)-y\frac{\partial f}{\partial x}+\frac{y^2}{2}\frac{\partial^2 f}{\partial x^2}+o(y^2) \right)\rho(\tau,y)\mathrm{d}y.
+\end{equation}
+我们舍去两边的高阶无穷小，\Eq{eq:diffusion-integral} 就变成了：
+\begin{equation}
+    f(x,t)+\tau\frac{\partial f}{\partial t}=\int_{-\infty}^{\infty}\left( f(x,t)-y\frac{\partial f}{\partial x}+\frac{y^2}{2}\frac{\partial^2 f}{\partial x^2} \right)\rho(\tau,y)\mathrm{d}y.
+    \label{eq:diffusion-integral-2}
+\end{equation}
+
+尽管在1905年，概率论的发展还基本没有起步，但爱因斯坦敏锐的提出，这里的 $\rho(\tau,y)$ 可以看作是某种概率密度。因为 $\rho(\tau,y)$ 是在时间 $\tau$ 内，从位置 $x-y$ 运动到位置 $x$ 的粒子数量的比例，爱因斯坦认为，这种比例应当能够被归一化，也就是某种概率密度：
+\begin{equation}
+    \int_{-\infty}^{\infty}\rho(\tau,y)\mathrm{d}y=1,
+\end{equation}
+并且这个密度是关于 $y=0$ 对称的，即：
+\begin{equation}
+    \int_{-\infty}^{\infty}y\rho(\tau,y)\mathrm{d}y=0.
+\end{equation}
+同时，其“方差”也可以被认为是一个常数 $D^2$：
+\begin{equation}
+    \int_{-\infty}^{\infty}y^2\rho(\tau,y)\mathrm{d}y=D^2.
+\end{equation}
+有了上述的条件，我们再代入\Eq{eq:diffusion-integral-2}，就可以得到：
+\begin{equation}
+    f(x,t)+\tau\frac{\partial f}{\partial t}=f(x,t)+\frac{D^2}{2}\frac{\partial^2 f}{\partial x^2}.
+\end{equation}
+我们就得到了大名鼎鼎的扩散方程 (diffusion equation)：
+\begin{equation}
+    \tau\frac{\partial f}{\partial t}=\frac{D^2}{2}\frac{\partial^2 f}{\partial x^2}.
+    \label{eq:diffusion-equation}
+\end{equation}
+
+扩散方程有下面的边界条件：$f(x,0)=\delta(x)$，表示在时间 $t=0$ 时，粒子数量分布是一个 delta 函数，即只有在位置 $x=0$ 处有粒子，其他位置的粒子数量都是 $0$。
+
+这个方程的解形式为：
+\begin{equation}
+    f(x,t)=\frac{1}{\sqrt{2\pi D t}}\exp\left(-\frac{x^2}{2Dt}\right).
+    \label{eq:diffusion-solution}
+\end{equation}
+其中 $D=D^2/\tau$。这正好是一个高斯分布 $f(x,t)\sim\mathcal{N}(0,Dt)$。
+
+\begin{example}[最大熵分布]
+    \label{example:max_entropy}
+    我们希望找到具有最大信息熵的随机变量 $X$ 对应的分布。
+\end{example}
+\begin{takeaway}[各种区间上的最大熵分布]
+    \begin{itemize}
+        \item 无限区间：高斯分布。
+        \item 半无限区间：指数分布。
+        \item 有限区间：均匀分布。
+    \end{itemize}
+\end{takeaway}
+
+\begin{definition}[信息熵]
+    一个随机变量 $X$ 的信息熵定义为：
+    \begin{equation}
+        H(X)=-\int_{-\infty}^{\infty}f_X(x)\log f_X(x)\mathrm{d}x.
+    \end{equation}
+\end{definition}
+为了更好地研究这个问题，我们分别在三种条件下对最大熵问题进行求解。
+
+\paragraph{无限区间上的最大熵}在无限区间的条件下，我们约定：
+\begin{enumerate}
+    \item 分布区间为 $(-\infty,+\infty)$。
+    \item 均值为0: $\mathbb{E}[X]=0$。
+    \item 方差是一个常数 $\sigma^2$。
+\end{enumerate}
+
+我们的优化问题为：
+\begin{equation}
+\begin{aligned}
+    &\max_f\left(-\int_{-\infty}^{\infty}f_X(x)\log f_X(x)\mathrm{d}x\right),\\
+    &\text{s.t.}\qquad 
+    \int_{-\infty}^{\infty}xf_X(x)\mathrm{d}x=0,
+    \quad\int_{-\infty}^{\infty}x^2f_X(x)\mathrm{d}x=\sigma^2.
+\end{aligned}
+\end{equation}
+
+这是一个泛函优化的问题，我们需要用到变分法 (variational method) 来求解。变分法最早来自于欧拉，是科学工程领域的一种基本方法。
+
+我们记目标函数为 $H(f)$，假设最优解为 $f_{\ast}=\arg\max_fH(f)$，则我们构造新函数 $G(t)$：
+\begin{equation}
+    G(t)=H(f_{\ast}+tg).
+\end{equation}
+其中，$t$ 是一个实数而非函数，$g$ 是任取的关于 $x$ 的函数。显然，由于 $f_{\ast}$ 是 $H(f)$ 的最优解，因此对 $f$ 进行任何的扰动都会去到一个较小的值。也就是说，$G(t)$ 在 $t=0$ 取得最大值：$G(t)\le G(0)$，即 $G'(0)=0$。
+
+具体到我们这个问题中，$G(t)$ 的表达式为：
+\begin{equation}
+  G(t)=\int_{-\infty}^{\infty}(f_{\ast}+tg)\log (f_{\ast}+tg)\mathrm{d}x.
+\end{equation}
+由于有约束条件，我们就需要用拉格朗日函数：
+\begin{equation}
+\begin{aligned}
+    L(t;\lambda_1,\lambda_2)
+    &= \int_{-\infty}^{\infty}(f_{\ast}+tg)\log (f_{\ast}+tg)\mathrm{d}x
+    -\lambda_1\int_{-\infty}^{\infty}x(f_{\ast}+tg)\mathrm{d}x\\
+    &\qquad-\lambda_2\left(\int_{-\infty}^{\infty}x^2(f_{\ast}+tg)\mathrm{d}x-\sigma^2\right).
+\end{aligned}
+\end{equation}
+对 $t$ 求导得：
+\begin{equation}
+    \begin{aligned}
+        \frac{\mathrm{d}}{\mathrm{d}t}L(t;\lambda_1,\lambda_2)
+        &=\int_{-\infty}^{\infty}g\log (f_{\ast}+tg)\mathrm{d}x+\int_{-\infty}^{\infty}g\mathrm{d}x-\lambda_1\int_{-\infty}^{\infty}xg\mathrm{d}x-\lambda_2\int_{-\infty}^{\infty}x^2g\mathrm{d}x\\
+        &=\int_{-\infty}^{\infty}g\left(
+            \log (f_{\ast}+tg)+1-\lambda_1x-\lambda_2x^2
+        \right)\mathrm{d}x.
+    \end{aligned}
+\end{equation}
+由于 $t=0$ 是一个驻点，因此上式在 $t=0$ 时等于0：
+\begin{equation}
+    \begin{aligned}
+       \left.\frac{\mathrm{d}}{\mathrm{d}t}L(t;\lambda_1,\lambda_2)\right|_{t=0}
+       &=\int_{-\infty}^{\infty}g\left(
+            \log f_{\ast}+1-\lambda_1x-\lambda_2x^2
+        \right)\mathrm{d}x\\
+        &=0.
+    \end{aligned}
+\end{equation}
+
+由于 $g$ 的任意性，说明：
+\begin{equation}
+    \log f_{\ast}+1-\lambda_1x-\lambda_2x^2=0.
+\end{equation}
+因此，
+\begin{equation}
+    f_{\ast}=\exp(\lambda_1x+\lambda_2x^2-1).
+\end{equation}
+
+我们已经看到了最优解 $f_{\ast}$ 是一个指数二次型函数，这是一个高斯分布的典型特征。综上所述，在无限区间的条件下，最大熵分布是一个高斯分布 $f(x)\sim\mathcal{N}(0,\sigma^2)$。
+
+\paragraph{半无限区间上的最大熵}在半无限区间的条件下，我们约定：
+\begin{enumerate}
+    \item 分布区间为 $(-\infty,+\infty)$。
+    \item 均值是一个常数: $\mathbb{E}[X]=\mu$。
+\end{enumerate}
+
+在这个条件下，总体的方法和上面是基本相同的，我们也要使用变分法来求解。只是拉格朗日函数中少了一个约束，此时变为：
+\begin{equation}
+\begin{aligned}
+    L(t;\lambda)
+    &= \int_{0}^{\infty}(f_{\ast}+tg)\log (f_{\ast}+tg)\mathrm{d}x
+    -\lambda\left(\int_{0}^{\infty}x(f_{\ast}+tg)\mathrm{d}x-\mu\right).
+\end{aligned}
+\end{equation}
+求导之后我们得到：
+\begin{equation}
+    \begin{aligned}
+        \left.\frac{\mathrm{d}}{\mathrm{d}t}L(t;\lambda)\right|_{t=0}
+        &=\left.\int_{0}^{\infty}g\log (f_{\ast}+tg)\mathrm{d}x\right|_{t=0}+\int_{0}^{\infty}g\mathrm{d}x-\lambda\int_{0}^{\infty}xg\mathrm{d}x\\
+        &=\int_{0}^{\infty}g\left(
+            \log f_{\ast}+1-\lambda x
+        \right)\mathrm{d}x\\
+        &=0.
+    \end{aligned}
+\end{equation}
+
+由于 $g$ 是任意的，因此：
+\begin{equation}
+    \log f_{\ast}+1-\lambda x=0,\qquad
+    f_{\ast}=\exp(\lambda x-1).
+\end{equation}
+这表示在半无限区间上，最大熵分布是一个指数函数 $f(x)\sim\mathrm{Exp}(-\lambda x)$。
+
+\paragraph{有限区间上的最大熵}在有限区间 $[a,b]$ 上，我们不做任何约束条件。因此我们可以直接对 $G(t)$ 求导，得到：
+\begin{equation}
+    \begin{aligned}
+        \left.\frac{\mathrm{d}}{\mathrm{d}t}G(t)\right|_{t=0}
+        &=\left.\int_{a}^{b}g\log (f_{\ast}+tg)\mathrm{d}x\right|_{t=0}+\int_{a}^{b}g\mathrm{d}x\\
+        &=\int_{a}^{b}g\left(
+            \log f_{\ast}+1
+        \right)\mathrm{d}x\\
+        &=0.
+    \end{aligned}
+\end{equation}
+
+因此，在有限区间上，最大熵分布是一个均匀分布 $f(x)\sim U[a,b]$。
+
+\begin{example}[随机变量之和的渐近行为]
+    \label{example:random_variable_sum_limit}
+    我们来分析 $n$ 个 i.i.d. 随机变量 $X_1,X_2,\dots,X_n$ 之和在 $n\to\infty$ 时的渐近行为：
+    \begin{equation}
+        Y=\lim_{n\to\infty}\sum_{k=1}^{n}X_k
+    \end{equation}
+    为了方便分析，我们假设这些变量的均值为0，方差为1。
+\end{example}
+
+显然，上面的无穷级数一定是发散的。我们希望对 $Y$ 进行各种归一化来得到收敛的级数，进而对其渐近行为进行分析。
+
+\begin{takeaway}
+    关于这个问题，有下面三个大名鼎鼎的定理。
+    \begin{itemize}
+        \item 中心极限定理 (\Theorem{thm:clt})：用 $\sqrt{n}$ 归一化时 $Y$ 趋于高斯分布，随机性被削弱但仍然存在。
+        \item 大数定理 (\Theorem{thm:lln})：用 $n$ 归一化时 $Y$ 趋于常数，完全消除了随机性。
+        \item Kolmogorov 重对数律 (\Theorem{thm:logarithm_law})：想要消除 $Y$ 的随机性，归一化因子的阶至少是 $\sqrt{n\ln\ln n}$。
+    \end{itemize}
+\end{takeaway}
+
+\begin{theorem}[中心极限定理]
+    \label{thm:clt}
+    考虑随机变量：
+    \begin{equation}
+        Y=\frac{1}{\sqrt{n}}\sum_{k=1}^{n}X_k
+    \end{equation}
+    当 $n\to\infty$ 时，无论 $X_1,X_2,\dots,X_n$ 是什么分布，$Y$ 都趋向于服从标准正态分布 $\mathcal{N}(0,1)$：
+    \begin{equation}
+        \lim_{n\to\infty}Y
+        = \lim_{n\to\infty}\frac{1}{\sqrt{n}}\sum_{k=1}^{n}X_k
+        \sim\mathcal{N}(0,1).
+    \label{eq:clt}
+    \end{equation}
+\end{theorem}
+
+\begin{proof}[thm:clt]
+    考虑 $Y$ 的特征函数：
+    \begin{equation}
+        \begin{aligned}
+            \phi_Y(\omega)
+            &=\mathbb{E}\left[
+                \exp(j\omega Y)
+            \right]\\
+            &=\mathbb{E}\left[
+                \exp\left(j\omega \frac{1}{\sqrt{n}}\sum_{k=1}^{n}X_k\right)
+            \right]\\
+            &=\mathbb{E}\left[
+                \prod_{k=1}^{n}
+                \exp\left(j\omega \frac{X_k}{\sqrt{n}}\right)
+            \right]\\
+            &\overset{\text{独立}}{=}
+            \prod_{k=1}^{n}
+            \mathbb{E}\left[
+                \exp\left(j\omega \frac{X_k}{\sqrt{n}}\right)
+            \right]\\
+            &=
+            \prod_{k=1}^{n}
+            \phi_{X_k}\left(\frac{\omega}{\sqrt{n}}\right)\\
+            &\overset{\text{同分布}}{=}
+            \left(\phi_{X_1}\left(\frac{\omega}{\sqrt{n}}\right)\right)^n.
+        \end{aligned}
+    \end{equation}
+    其中，
+    \begin{equation}
+        \begin{aligned}
+            \phi_{X_1}\left(\frac{\omega}{\sqrt{n}}\right)
+            &=\mathbb{E}\left[
+                \exp\left(j \frac{\omega}{\sqrt{n}} X_1\right)
+            \right]\\
+            &=\mathbb{E}\left[
+                1+j \frac{\omega}{\sqrt{n}} X_1+
+                \frac{1}{2}\left(j \frac{\omega}{\sqrt{n}} X_1\right)^2
+                +O\left(\frac{1}{n}\right)
+            \right]\\
+            &=1+j \frac{\omega}{\sqrt{n}}\underbrace{\mathbb{E}[X_1]}_{=0}-
+            \frac{\omega^2}{2n}\underbrace{\mathbb{E}\left[X_1^2\right]}_{=Var[X_1]+\mathbb{E}[X_1]^2=1}
+            +O\left(\frac{1}{n}\right)\\
+            &=1-\frac{\omega^2}{2n}+O\left(\frac{1}{n}\right).
+        \end{aligned}
+    \end{equation}
+    代回原式得：
+    \begin{equation}
+    \phi_Y(\omega)=\left(1-\frac{\omega^2}{2n}+O\left(\frac{1}{n}\right)\right)^n.
+    \end{equation}
+    令 $n\to\infty$：
+    \begin{equation}
+        \begin{aligned}
+            \lim_{n\to\infty}\phi_Y(\omega)
+            &=\lim_{n\to\infty}\left(1-\frac{\omega^2}{2n}+O\left(\frac{1}{n}\right)\right)^n\\
+            &=\exp(-\frac{\omega^2}{2}).
+        \end{aligned}
+    \end{equation}
+    由于概率密度是特征函数的傅里叶反变换，因此我们可以知道：
+    \begin{equation}
+    \begin{aligned}
+        \lim_{n\to\infty}f_Y(y)
+        &=\frac{1}{\sqrt{2\pi}}\exp(-\frac{y^2}{2})\\
+        &\sim\mathcal{N}(0,1).
+    \end{aligned}
+    \end{equation}
+    中心极限定理得证。
+\end{proof}
+
+\begin{theorem}[大数定理]
+    \label{thm:lln}
+    考虑一组 i.i.d. 的随机变量 $X_1,X_2,\dots,X_n$，我们有：
+    \begin{equation}
+        \lim_{n\to\infty}Y
+        =\lim_{n\to\infty}\frac{1}{n}\sum_{k=1}^{n}X_k
+        =\mathbb{E}[X_1].
+    \label{eq:lln}
+    \end{equation}
+    也就是说当 $n$ 足够大时，$Y$ 的随机性会完全消失，变为一个确定的数 $\mathbb{E}[X_1]$。
+\end{theorem}
+
+\begin{proof}[thm:lln]
+    考虑 $Y$ 的特征函数：
+    \begin{equation}
+        \begin{aligned}
+            \phi_Y(\omega)
+            &=\mathbb{E}\left[
+                \exp(j\omega Y)
+            \right]\\
+            &=\mathbb{E}\left[
+                \exp\left(j\omega \frac{1}{n}\sum_{k=1}^{n}X_k\right)
+            \right]\\
+            &=
+            \prod_{k=1}^{n}
+            \mathbb{E}\left[
+                \exp\left(j\omega \frac{X_k}{n}\right)
+            \right]\\
+            &=
+            \prod_{k=1}^{n}
+            \phi_{X_k}\left(\frac{\omega}{n}\right)\\
+            &=
+            \left(\phi_{X_1}\left(\frac{\omega}{n}\right)\right)^n.
+        \end{aligned}
+    \end{equation}
+    其中，
+    \begin{equation}
+        \begin{aligned}
+            \phi_{X_1}\left(\frac{\omega}{n}\right)
+            &=\mathbb{E}\left[
+                \exp\left(j \frac{\omega}{n} X_1\right)
+            \right]\\
+            &=\mathbb{E}\left[
+                1+j \frac{\omega}{n} X_1
+                +O\left(\frac{1}{n}\right)
+            \right]\\
+            &=1+j \frac{\omega}{n}\mathbb{E}[X_1]
+            +O\left(\frac{1}{n}\right).
+        \end{aligned}
+    \end{equation}
+    代回原式得：
+    \begin{equation}
+    \phi_Y(\omega)=\left(1+j \frac{\omega}{n}\mathbb{E}[X_1]+O\left(\frac{1}{n}\right)\right)^n.
+    \end{equation}
+    令 $n\to\infty$ 得：
+    \begin{equation}
+        \begin{aligned}
+            \lim_{n\to\infty}\phi_Y(\omega)
+            &=\lim_{n\to\infty}\left(1+j \frac{\omega}{n}\mathbb{E}[X_1]+O\left(\frac{1}{n}\right)\right)^n\\
+            &=\exp(j\omega\mathbb{E}[X_1]).
+        \end{aligned}
+    \end{equation}
+    因此，我们就得到结论：
+    \begin{equation}
+        \lim_{n\to\infty}f_Y(y)=\mathbb{E}[X_1].
+    \end{equation}
+    大数定理得证。
+\end{proof}
+
+\begin{remark}
+    对比中心极限定理 \Eq{eq:clt} 和大数定理 \Eq{eq:lln}，我们可以发现仅仅是归一化因子的不同，二者的结论就会存在很大的差别。
+    \begin{itemize}
+        \item 在中心极限定理中，我们用 $\sqrt{n}$ 对随机变量之和进行归一化，此时大量随机变量所表现出的复杂随机性会限制为一个高斯分布。
+        \item 在大数定理中，我们用 $n$ 对随机变量之和进行归一化，此时随机性会被完全消除，变为一个常数。
+    \end{itemize}
+    我们希望对这个归一化因子的约束力度有一些更深刻的理解：在什么临界情况下，随机变量之和的随机性会刚好被消除？Kolmogorov 重对数律 (Law of the Iterated Logarithm) 就是这个问题的一个深刻的解答。
+\end{remark}
+
+\begin{theorem}[Kolmogorov 重对数律]
+    \label{thm:logarithm_law}
+    设 $X_1,X_2,\dots,X_n$ 是一组均值为0、方差为 $\sigma^2$，且 i.i.d. 的随机变量，重对数律断言：
+    \begin{equation}
+        \limsup_{n\to\infty}\frac{1}{\sqrt{2\sigma^2n\ln\ln n}}
+        \sum_{k=1}^{n}X_k=1
+    \end{equation}
+    和
+    \begin{equation}
+        \liminf_{n\to\infty}\frac{1}{\sqrt{2\sigma^2n\ln\ln n}}
+        \sum_{k=1}^{n}X_k=-1
+    \end{equation}
+    以概率1成立。也就是说，使得随机变量之和的随机性完全消除的临界约束为 $\sqrt{n\ln\ln n}$。
+\end{theorem}
+
+\begin{example}[随机游动]
+    \label{example:random_walk}
+    随机游动 (random walk) 是随机过程中的一个重要模型。现在我们先考虑最简单的情况：一维对称随机游动。假设我们把一维空间分为多个小格点，每个小格点的长度都是 $\Delta x$。考虑随机过程：
+    \begin{equation}
+        X(t)=\sum_{k=1}^{n} X_k.
+    \end{equation}
+    其中，$n=t/\Delta t$。$X_k$ 服从两点分布：
+    \begin{equation}
+        X_k\sim
+        \begin{pmatrix}
+            \Delta x&-\Delta x\\\frac{1}{2}&\frac{1}{2}
+        \end{pmatrix}.
+    \end{equation}
+    从上式可以看到，$X_k$ 只能往两个方向移动，因此是一维的。又因为往左和往右是等概率的，因此是对称的。我们希望研究当 $\Delta t\to 0$ 且 $\Delta x\to 0$ 时，在某一个时间 $t$ 上随机变量 $X(t)$ 的分布。
+
+    这里可以看到，由于我们研究的是多个随机变量之和的行为，因此我们自然想到可以借用中心极限定理 \Theorem{thm:clt} 来研究这个问题。但是中心极限定理是有应用条件的，它要求随机变量独立同分布，且均值为0方差为1。在我们这个问题中，独立同分布是可以满足的，$X_k$ 显然是 i.i.d. 的。均值为0也可以满足，因为 $X_k$ 以等概率取 $\Delta x$ 或 $-\Delta x$。但方差没办法满足。事实上：
+    \begin{equation}
+        \begin{aligned}
+            Var[X_k]
+            &=\mathbb{E}[X_k^2]-\mathbb{E}[X_k]^2\\
+            &=\frac{1}{2}\Delta x^2+\frac{1}{2}(-\Delta x)^2-0\\
+            &=\Delta x^2.
+        \end{aligned}
+    \end{equation}
+
+    因此我们要对 $X_k$ 进行归一化，让它符合中心极限定理的形式：
+    \begin{equation}
+        \begin{aligned}
+            X(t)
+            &=\sum_{k=1}^{n} X_k\\
+            &=
+            \Delta x\cdot\sqrt{n}\cdot\frac{1}{\sqrt{n}}\sum_{k=1}^{n} \frac{X_k}{\Delta x}\\
+            &=
+            \Delta x\cdot\sqrt{\frac{t}{\Delta t}}
+            \cdot\frac{1}{\sqrt{n}}\sum_{k=1}^{n} \frac{X_k}{\Delta x}\\
+            &=
+            \sqrt{t}\cdot\sqrt{\frac{\Delta x^2}{\Delta t}}
+            \cdot\frac{1}{\sqrt{n}}\sum_{k=1}^{n} \frac{X_k}{\Delta x}.
+        \end{aligned}
+    \end{equation}
+    我们在保持 $\Delta x^2/\Delta t=D$ 的前提下同时令 $\Delta t\to 0$，$\Delta x\to 0$。此时，
+    \begin{equation}
+        \begin{aligned}
+            \lim_{(\Delta t,\Delta x)\to (0,0)} X(t)
+            &\sim \sqrt{Dt}\cdot\mathcal{N}(0,1)\\
+            &\sim \mathcal{N}(0,Dt).
+        \end{aligned}
+    \end{equation}
+    因此，一维对称随机游动也服从高斯分布。
+
+    此外我们还能看到，这个结果和第一节中扩散过程的结果 \Eq{eq:diffusion-solution} 是一致的。扩散过程可以看作是一个宏观的统计结果，而随机游动则是一个微观的随机过程。因此，我们就能看到高斯分布在各种各样的情况中都广泛存在。
+\end{example}
+
+\begin{example}[DDPM]
+    \label{example:ddpm}
+    下面我们利用高斯过程的理论模型，来介绍一下大名鼎鼎的 DDPM (Denoising Diffusion Probabilistic Model)。
+\end{example}
+
+\paragraph{DDPM概览}当前所有的生成式模型，实际上都是一个随机数生成器，它在某个分布上进行采样 (sampling)，以此来生成一个随机数。然而，目标分布通常非常复杂且高维，直接对其进行采样是非常困难的。因此，一个很常见的想法是我们从一个简单的分布 (如高斯分布) 进行采样，然后通过一些变换，将其映射到数据分布上。因此，生成模型需要学习的并不是目标分布本身，而是从高斯分布映射到目标分布的方法。
+
+\begin{center}
+    \includegraphics[width=0.8\textwidth]{pics/diffusion_pipeline.png}
+\end{center}
+
+\begin{takeaway}
+    DDPM的核心思想是：
+    \begin{itemize}
+        \item 在训练阶段，我们将目标分布逐步破坏为一个高斯分布（前向过程），通过学习前向过程的逆过程，来从高斯分布恢复出目标分布（后向过程）。
+        \item 在采样阶段，我们从高斯分布中采样一个随机数，并利用学到的逆过程，逐步恢复出目标分布。
+    \end{itemize}
+    在前向过程中，每一步所加的噪声 $\varepsilon_t$ 都是一个随机变量。当加噪步骤 $T$ 足够大时，我们希望样本点 $x_T$ 已经被破坏为一个纯高斯噪声。在后向过程中，我们需要用一个神经网络 $\varepsilon_{\theta_t}$ 来预测当前时间步 $t$ 上的噪声 $\varepsilon_t$，并利用这个预测值来恢复出上一步的样本点 $x_{t-1}$。
+\end{takeaway}
+
+\paragraph{前向过程}在前向过程中，我们需要控制每一步所加噪声的分布，让我们能够更好地控制样本点的变化趋势。
+
+具体来说，前向过程的递推表达式如下：
+\begin{equation}
+    x_t=\sqrt{\alpha_t}x_{t-1}+\sqrt{1-\alpha_t}\varepsilon_t.
+    \label{eq:forward-process-1}
+\end{equation}
+其中，$\varepsilon_t\sim\mathcal{N}(0,I)$ 是标准高斯噪声，$\alpha_t\in(0,1]$ 是噪声强度参数。
+
+\Eq{eq:forward-process-1} 表明，前向过程的每一步是上一步的数据点和标准高斯噪声的一个线性组合，并通过超参数 $\alpha_t$ 来控制二者的比例。这个表达式的形式是经过精心设计的，它使得我们可以用优美的形式来直接写出前向过程的第 $t$ 步的样本点 $x_t$，而不需要逐步计算。具体来说：
+\begin{equation}
+    \begin{aligned}
+        x_t
+        &=
+        \sqrt{\alpha_t}x_{t-1}+\sqrt{1-\alpha_t}\varepsilon_t\\
+        &=
+        \sqrt{\alpha_t}
+        \left(\sqrt{\alpha_{t-1}}x_{t-2}+\sqrt{1-\alpha_{t-1}}\varepsilon_{t-1}\right)
+        +\sqrt{1-\alpha_t}\varepsilon_t\\
+        &=
+        \sqrt{\alpha_t\alpha_{t-1}}x_{t-2}
+        +\sqrt{\alpha_t}\sqrt{1-\alpha_{t-1}}\varepsilon_{t-1}
+        +\sqrt{1-\alpha_t}\varepsilon_t.
+    \end{aligned}
+\end{equation}
+由于 $\varepsilon_{t-1},\varepsilon_{t}\sim\mathcal{N}(0,I)$，因此，后面的噪声项的方差为 $\alpha_t(1-\alpha_{t-1})+1-\alpha_t=1-\alpha_t\alpha_{t-1}$，均值为0。因此，
+\begin{equation}
+    \begin{aligned}
+        x_t
+        &=
+        \sqrt{\alpha_t\alpha_{t-1}}x_{t-2}
+        +\sqrt{1-\alpha_t\alpha_{t-1}}\varepsilon_{t-1}\\
+        &=\cdots\\
+        &=\sqrt{\prod_{k=1}^t\alpha_k}\cdot x_0
+        +\sqrt{1-\prod_{k=1}^t\alpha_k}\cdot\varepsilon.
+    \end{aligned}
+\end{equation}
+我们记 $\overline{\alpha_t}:= \prod_{k=1}^t \alpha_k$，则：
+\begin{equation}
+    x_t=\sqrt{\overline{\alpha}_t}\cdot x_0
+    +\sqrt{1-\overline{\alpha}_t}\cdot\varepsilon.
+    \label{eq:forward-process-2}
+\end{equation}
+\Eq{eq:forward-process-2} 就是前向过程中任意时间步 $t$ 上的样本点 $x_t$ 的表达式。
+
+\paragraph{后向过程}在后向过程中，我们实际上希望对后验分布 $p(x_{t-1}\mid x_t,x_0)$ 进行建模，这也被称为后向过程的转移核 (transition kernel)。根据贝叶斯公式，我们有：
+\begin{equation}
+    p(x_{t-1}\mid x_t,x_0)
+    =
+    p(x_t\mid x_{t-1},x_0)\cdot
+    \frac{p(x_{t-1}\mid x_0)}{p(x_t\mid x_0)}.
+    \label{eq:posterior-kernel-1}
+\end{equation}
+右侧的三个分布的形式我们都是已知的。其中，根据\Eq{eq:forward-process-1}，似然
+\begin{equation}
+    p(x_t\mid x_{t-1},x_0)\sim\mathcal{N}
+    \left(
+        \sqrt{\alpha_t}x_{t-1},
+        (1-\alpha_t)I
+    \right).
+\end{equation}
+根据\Eq{eq:forward-process-2}，先验分布
+\begin{equation}
+    p(x_{t-1}\mid x_0)\sim\mathcal{N}
+    \left(
+        \sqrt{\overline{\alpha}_{t-1}}x_0,
+        (1-\overline{\alpha}_{t-1})I
+    \right).
+\end{equation}
+同理，证据
+\begin{equation}
+    p(x_t\mid x_0)\sim\mathcal{N}
+    \left(
+        \sqrt{\overline{\alpha}_t}x_0,
+        (1-\overline{\alpha}_t)I
+    \right).
+\end{equation}
+
+因此，我们可以写出转移核 \Eq{eq:posterior-kernel-1} 的形式。由于是三个高斯分布，我们只考虑指数上方的二次型。注意我们的变量始终是 $x_{t-1}$，因此我们只关心与 $x_{t-1}$ 有关的项，$x_t$ 和 $x_0$ 都是常数，我们完全不关心。
+\begin{equation}
+    \begin{aligned}
+        &\quad
+        -\frac{1}{2}\left(
+            \underbrace{\frac{\left(x_t-\sqrt{\alpha_t}x_{t-1}\right)^2}{1-\alpha_t}}_{\text{likelihood}}
+            -
+            \underbrace{\frac{\left(x_t-\sqrt{\overline{\alpha}_t}x_0\right)^2}{1-\overline{\alpha}_t}}_{\text{evidence}}
+            +
+            \underbrace{\frac{\left(x_{t-1}-\sqrt{\overline{\alpha}_{t-1}}x_0\right)^2}{1-\overline{\alpha}_{t-1}}}_{\text{prior}}
+        \right)\\
+        &=-\frac{1}{2}\left(
+            \frac{x_t^2-2 \sqrt{\alpha_t} x_t x_{t-1}+\alpha_t x_{t-1}^2}{1-\alpha_t}
+            -
+            \frac{x_t^2-2 \sqrt{\overline{\alpha}_t} x_t x_0+\overline{\alpha}_t x_0^2}{1-\overline{\alpha}_t}
+            +
+            \frac{x_{t-1}^2-2 \sqrt{\overline{\alpha}_{t-1}} x_{t-1} x_0+\overline{\alpha}_{t-1} x_0^2}{1-\overline{\alpha}_{t-1}}
+        \right)\\
+        &=-\frac{1}{2}\left(
+            \left(
+                \frac{\alpha_t}{1-\alpha_t}
+                +
+                \frac{1}{1-\overline{\alpha}_{t-1}}
+            \right)x_{t-1}^2
+            -
+            2x_{t-1}
+            \left(
+                \frac{\sqrt{\alpha_t} }{1-\alpha_t}x_t
+                +
+                \frac{\sqrt{\overline{\alpha}_{t-1}} }{1-\overline{\alpha}_{t-1}}x_0
+            \right)
+            +
+            C(x_0,x_t)
+        \right).
+    \end{aligned}
+\end{equation}
+由此，我们可以知道，后验转移核也是一个高斯分布（指数上方二次型），且其方差为：
+\begin{equation}
+\begin{aligned}
+    \sigma^2
+    &=
+    \left(
+        \frac{\alpha_t}{1-\alpha_t}
+        +
+        \frac{1}{1-\overline{\alpha}_{t-1}}
+    \right)^{-1}\\
+    &=
+    \left(
+        \frac{
+            \alpha_t\left(1-\overline{\alpha}_{t-1}\right)+1-\alpha_t
+        }{
+            \left(1-\alpha_t\right)
+            \left(1-\overline{\alpha}_{t-1}\right)
+        }
+    \right)^{-1}\\
+    &=
+    \left(
+        \frac{
+            1-\overline{\alpha}_t
+        }{
+            \left(1-\alpha_t\right)
+            \left(1-\overline{\alpha}_{t-1}\right)
+        }
+    \right)^{-1}.
+\end{aligned}
+\label{eq:posterior-variance}
+\end{equation}
+其均值为：
+\begin{equation}
+    \begin{aligned}
+        \mu
+        &=
+        \frac{
+            \frac{\sqrt{\alpha_t} }{1-\alpha_t}x_t
+            +
+            \frac{\sqrt{\overline{\alpha}_{t-1}} }{1-\overline{\alpha}_{t-1}}x_0
+        }{
+        \frac{
+            1-\overline{\alpha}_t
+        }{
+            \left(1-\alpha_t\right)
+            \left(1-\overline{\alpha}_{t-1}\right)
+        }
+        }\\
+        &=
+        \frac{
+            \sqrt{\alpha_t}\left(1-\overline{\alpha}_{t-1}\right)
+        }{
+            1-\overline{\alpha}_t
+        }x_t
+        +
+        \frac{
+            \sqrt{\overline{\alpha}_{t-1}}\left(1-\alpha_t\right)
+        }{
+            1-\overline{\alpha}_t
+        }x_0.
+    \end{aligned}
+    \label{eq:posterior-mean}
+\end{equation}
+
+\paragraph{$\varepsilon$-prediction}\Eq{eq:posterior-mean} 中给出了后验转移核 $p(x_{t-1}\mid x_t,x_0)$ 的均值。然而我们发现其中包含了 $x_0$，在采样阶段，我们是不知道 $x_0$ 的，因此我们实际上需要利用神经网络 $x_{\theta}$ 来建模 $x_0$，这也被称为 $x$-prediction。
+
+然而实际发现，$x$-prediction 的效果并不好，更好的方式是预测每一步的噪声 $\varepsilon_t$。这是可以做到的，因为\Eq{eq:forward-process-2} 已经给出了噪声 $\varepsilon$ 与 $x_0$ 和 $x_t$ 之间的关系：
+\begin{equation}
+    x_0=\frac{1}{\sqrt{\overline{\alpha}_t}}
+    \left(
+        x_t-\sqrt{1-\overline{\alpha}_t}\varepsilon
+    \right).
+\end{equation}
+代入 \Eq{eq:posterior-mean}，我们可以得到：
+\begin{equation}
+\begin{aligned}
+    \mu
+    &=\frac{
+        \sqrt{\alpha_t}\left(1-\overline{\alpha}_{t-1}\right)
+    }{
+        1-\overline{\alpha}_t
+    }x_t
+    +
+    \frac{
+        \sqrt{\overline{\alpha}_{t-1}}\left(1-\alpha_t\right)
+    }{
+        1-\overline{\alpha}_t
+    }
+    \cdot\frac{1}{\sqrt{\overline{\alpha}_t}}
+    \left(
+        x_t-\sqrt{1-\overline{\alpha}_t}\varepsilon
+    \right)\\
+    &=
+    \left(
+        \frac{
+            \sqrt{\alpha_t}\left(1-\overline{\alpha}_{t-1}\right)
+        }{
+            1-\overline{\alpha}_t
+        }
+        +
+        \frac{
+            \sqrt{\overline{\alpha}_{t-1}}\left(1-\alpha_t\right)
+        }{
+            \left(1-\overline{\alpha}_t\right)\sqrt{\overline{\alpha}_t}
+        }
+    \right)x_t
+    -
+    \frac{
+        \sqrt{\overline{\alpha}_{t-1}}\left(1-\alpha_t\right)
+    }{
+        \left(1-\overline{\alpha}_t\right)\sqrt{\overline{\alpha}_t}
+    }\sqrt{1-\overline{\alpha}_t}\varepsilon\\
+    &=
+    \frac{
+        \sqrt{\alpha_t}\sqrt{\overline{\alpha}_t}\left(1-\overline{\alpha}_{t-1}\right)
+        -
+        \sqrt{\overline{\alpha}_{t-1}}\left(1-\alpha_t\right)
+    }{
+        \left(1-\overline{\alpha}_t\right)\sqrt{\overline{\alpha}_t}
+    }x_t
+    -
+    \frac{
+        1-\alpha_t
+    }{
+        \sqrt{1-\overline{\alpha}_t}\sqrt{\alpha_t}
+    }\varepsilon
+    \\
+    &=\frac{1}{\sqrt{\alpha_t}}\left(x_t-\frac{1-\alpha_t}{\sqrt{1-\overline{\alpha}_t}}\varepsilon\right).
+\end{aligned}
+\end{equation}
+因此，我们使用神经网络来估计这里的噪声项 $\varepsilon$，以此来从 $x_t$ 中恢复 $x_{t-1}$。
+
+\begin{example}[判别分析]
+    \label{example:discrim_analysis}
+    假设我们有 $n$ 个数据样本 $x_1,x_2,\dots,x_n$，这些样本总共可以分为 $N$ 个类别 $C_1,C_2,\dots,C_N$。其中，样本 $x_k$ 属于类别 $C_i$ 的概率 $\Pr(x_k\mid C_i)$ 服从高斯分布 $\mathcal{N}(\mu_i,\Sigma_i)$，且这里的参数 $\mu_i$ 和 $\Sigma_i$ 都是已知的。我们的任务是分析这些数据，并将每一个数据归到一个类别中。
+\end{example}
+\begin{takeaway}
+    \begin{itemize}
+        \item 马氏距离：将数据分配到距离最近的类，距离用协方差矩阵进行归一化。
+        \item 最大后验概率：引入对类分布的先验概率 $\Pr(C_i)$。
+        \item 最近中心分类：没有先验知识 $\Pr(C_i)=1/N$。
+        \item Softmax分类：所有协方差矩阵 $\Sigma_i$ 都相同。
+    \end{itemize}
+\end{takeaway}
+
+\paragraph{马氏距离}一个朴素的想法是计算每个数据 $x_k$ 到每个类别中心 $\mu_i$ 的距离，并将数据归到距离最近的类中：
+\begin{equation}
+    \min_i\left(x_k-\mu_i\right)^T\left(x_k-\mu_i\right).
+\end{equation}
+但这种做法有一个显而易见的问题，即这种方法要求各个类的大小（即协方差矩阵）基本一致。为此，也可以有下面这种分类方式：
+\begin{equation}
+    \min_i\left(x_k-\mu_i\right)^T\Sigma_i^{-1}\left(x_k-\mu_i\right).
+\end{equation}
+上面的公式就是机器学习中著名的马氏距离 (Malanokis Distance)，也就是用方差对距离进行归一化。对方差进行归一化之后，就使得每一个类的大小几乎一致。
+
+\paragraph{最大后验分类}马氏距离的问题是只利用了数据，没有考虑先验知识。为此，我们可以使用贝叶斯公式，在给定先验概率 $\Pr(C_i)$ 时最大化后验概率：
+\begin{equation}
+    \begin{aligned}
+        \max_i \Pr(C_i\mid x_k)
+        &\iff
+        \max_i \frac{\Pr(x_k\mid C_i)\Pr(C_i)}{\Pr(x_k)}\\
+        &\iff
+        \max_i \frac{\Pr(x_k\mid C_i)\Pr(C_i)}{\sum_{j=1}^N \Pr(x_k\mid C_j)\Pr(C_j)}\\
+        &\iff
+        \max_i \left(
+            \log \Pr(C_i)+\log \Pr(x_k\mid C_i)-\log\sum_{j=1}^N \Pr(x_k\mid C_j)\Pr(C_j)
+        \right).
+    \end{aligned}
+\end{equation}
+其中，根据高斯假设：
+\begin{equation}
+    \log \Pr(x_k\mid C_i)
+    =
+    -\frac{1}{2}\left(x_k-\mu_i\right)^T\Sigma_i^{-1}\left(x_k-\mu_i\right).
+\end{equation}
+
+\paragraph{最近中心分类}当没有先验知识，即 $\Pr(C_i)=1/N$ 时，我们可以得出最近中心分类 (Nearest Centroid Classification)：
+\begin{equation}
+    \max_i \frac{\exp\left(-\frac{1}{2}\left(x_k-\mu_i\right)^T\Sigma_i^{-1}\left(x_k-\mu_i\right)\right)}{\sum_j \exp\left(-\frac{1}{2}\left(x_k-\mu_j\right)^T\Sigma_j^{-1}\left(x_k-\mu_j\right)\right)}.
+\end{equation}
+
+\paragraph{Softmax 分类}进一步地，当所有的协方差矩阵都相同 $\Sigma_i=\Sigma$ 时，优化问题变为
+\begin{equation}
+    \max_i \frac{\exp\left(-\frac{1}{2}\left(x_k-\mu_i\right)^T\Sigma^{-1}\left(x_k-\mu_i\right)\right)}{\sum_j \exp\left(-\frac{1}{2}\left(x_k-\mu_j\right)^T\Sigma^{-1}\left(x_k-\mu_j\right)\right)}.
+\end{equation}
+注意到，对于任意的类 $C_i$ 都有
+\begin{equation}
+    \begin{aligned}
+        &\quad\ -\frac{1}{2}\left(x_k-\mu_i\right)^T\Sigma^{-1}\left(x_k-\mu_i\right)\\
+        &=
+        x_k^T\Sigma^{-1}C_i-\frac{1}{2}x_k^T\Sigma^{-1}x_k-\frac{1}{2}C_i^T\Sigma^{-1}C_i\\
+        &=
+        x_k^T\beta_i-\frac{1}{2}x_k^T\Sigma^{-1}x_k+\gamma_i.
+       \end{aligned}
+\end{equation}
+由于中间的 $x_k^T\Sigma^{-1}x_k$ 与 $i$ 无关，因此代入之后分子分母可以消掉这一项。于是，上式变为：
+\begin{equation}
+    \max_i \frac{\exp\left(x_k^T\beta_i+\gamma_i\right)}{\sum_j \exp\left(x_k^T\beta_j+\gamma_j\right)}.
+\end{equation}
+这就变成了 Softmax 分类的形式。
+
+\begin{example}[高斯过程回归]
+    \label{example:gaussian_process_regression}
+    高斯过程回归 (Gaussian Process Regression) 的目标就是给定 $n$ 个随机变量 $(X_1,\dots,X_n)$，预测下一个随机变量 $X_{n+1}$ 的取值。
+\end{example}
+
+最简单的做法是线性回归（即多项式回归）：
+\begin{equation}
+    X_{n+1}=\sum_k\alpha_k X_k,
+\end{equation}
+或者是 Logistics 回归：
+\begin{equation}
+    X_{n+1}=\frac{1}{1+\sum_k\alpha_k X_k}.
+\end{equation}
+
+然而，这些方法我们都需要先验地规定数据模型。比如说，Logistics 回归比较适合离散数据，而三角函数回归比较适合周期数据。我们希望找到一种更加 adaptive 的方法，能够根据数据的特征自动选择合适的模型。
+
+我们的思路如下：
+
+\begin{enumerate}
+    \item 把 $(X_1,\dots,X_n,X_{n+1})$ 视为一个高斯过程。
+    \item 估计高斯过程的超参数：均值 $\mu$ 和协方差矩阵 $\Sigma\in\mathbb{R}^{(n+1)\times(n+1)}$。
+    \item 计算条件均值 $\mathbb{E}[X_{n+1}\mid X_1,\dots,X_n]$ 作为预测值：
+\end{enumerate}
+
+我们已经知道，条件均值的形式为：
+\begin{equation}
+    \mathbb{E}[X_{n+1}\mid X_1,\dots,X_n]
+    =
+    \mu_{n+1}+
+    \Sigma_{(1:n),n+1}
+    \Sigma_{(1:n),(1:n)}^{-1}
+    \left(\left(X_1,\dots,X_n\right)-\left(\mu_1,\dots,\mu_n\right)\right).
+\end{equation}
+其中协方差矩阵的定义为：
+\begin{equation}
+    \Sigma(i,j)=\mathbb{E}[X_iX_j],\quad i,j\in [n+1].
+\end{equation}
+
+然而，我们这里假设了数据是一个高斯过程。如果真实数据并不符合高斯过程假设，那么我们的预测结果就会有误差。为此，一个重要的技巧是引入核函数 $k(\cdot,\cdot)$，来代替协方差矩阵中的内积计算：
+\begin{equation}
+    \Sigma(i,j)=k(X_i,X_j)
+\end{equation}
+
+最常见的核函数之一是径向基函数 (Radial Basis Function, RBF) 核：
+\begin{equation}
+    k(X_i,X_j)=\exp\left(-\frac{\Vert X_i-X_j \Vert^2}{\sigma_{ij}^2}\right)
+\end{equation}
+其中，$\sigma_{ij}$ 是超参数，用于控制核函数的宽度。
+
+下面的 Mercer 定理说明了什么样的函数能够作为核函数。
+\begin{theorem}[Mercer]
+    设 $X$ 是紧集，$K\in\mathcal{C}(X\times X)$ 是一个对称且正定的函数，则存在希尔伯特空间 $\mathcal{H}$ 以及映射 $\phi:X\mapsto\mathcal{H}$，使得：
+    \begin{equation}
+        K(x,y)=\langle\phi(x),\phi(y)\rangle _{\mathcal{H}}
+    \end{equation}
+\end{theorem}
+
+\begin{remark}
+    只要某个函数 $K(x,y)$ 满足：
+    \begin{enumerate}
+        \item 对称性：$K(x,y)=K(y,x)$；
+        \item 正定性：$K(x,y)$ 是正定函数。
+    \end{enumerate}
+    那么 $K(x,y)$ 就可以作为核函数。
+
+    特别地，如果 $K(x,y)$ 具有平移不变性 $K(x,y)=K(x-y)$，则可以根据 Bochner 定理 (\Theorem{thm:bochner})，判断 $K(x-y)$ 的傅里叶变换是否非负来判断 $K(x,y)$ 的正定性。
+\end{remark}
+
+\begin{example}[布朗运动在金融学中的应用]
+    \label{example:brownian_motion_in_finance}
+    \Definition{def:brownian_motion}中定义了布朗运动 $B(t)$。布朗运动是一个正交增量的高斯过程，且任意两个时刻的增量服从高斯分布。布朗运动的一大特点是它的起伏非常大。理论上来说，在任意短的时间内，布朗运动的变化的上界是正无穷，下界是负无穷。因此，布朗运动适合用于预测一些没有趋势的事件，比如说股票价格。
+\end{example}
+
+\paragraph{几何布朗运动}1900 年，Bachelier 的博士论文首次提出使用布朗运动来预测股票价格的变化。后来这被认为是现代金融学的开端。Bachelier 虽然本身不是很有名，但他的老师是大名鼎鼎的庞加莱。
+
+20 世纪 30 年代，Samuelson 提出，由于布朗运动存在负数，因此不太适合直接用来预测股价。因此，他将 $B(t)$ 放到指数上方，还加上了一个 draft 项表示一段时间内的涨跌趋势，变为 $\exp(\mu t+B(t))$。这个成果称为几何布朗运动 (Geometric Brownian Motion)。
+
+\paragraph{Ito 积分}1944 年，日本数学家伊藤清 (Ito) 在随机分析领域做出了非常重要的工作。在几何布朗运动中，我们需要对
+\begin{equation}
+    f(t,B(t))=\exp(\mu t+B(t))
+\end{equation}
+进行研究。在微积分中，根据一阶微分的不变性，其一阶微分可以写为
+\begin{equation}
+    \mathrm{d}f(t,B(t))=
+    \frac{\partial f}{\partial t}\mathrm{d}t+
+    \frac{\partial f}{\partial B}\mathrm{d}B(t).
+\end{equation}
+其中，布朗运动的微分为
+\begin{equation}
+\begin{aligned}
+    \mathrm{d}B(t)
+    &\approx
+    B(t+\mathrm{d}t)-B(t)\\
+    &\sim
+    \mathcal{N}(0,\sigma^2\mathrm{d}t).
+\end{aligned}
+\end{equation}
+因此，我们有
+\begin{equation}
+\begin{aligned}
+    \mathbb{E}[\mathrm{d}B(t)]&=0,\\
+    \mathbb{E}[(\mathrm{d}B(t))^2]&=\sigma^2\mathrm{d}t.
+\end{aligned}
+\end{equation}
+也就是说，这个微分与 $\sigma\sqrt{\mathrm{d}t}$ 同阶：
+\begin{equation}
+    \mathrm{d}B(t)\sim \sigma\sqrt{\mathrm{d}t}.
+\end{equation}
+
+由于我们希望刻画的是 $\mathrm{d}f$ 和 $\mathrm{d}t$ 之间的线性关系，因此我们还需要继续对 $f$ 求偏导，变为：
+\begin{equation}
+    \mathrm{d}f(t,B(t))=
+    \frac{\partial f}{\partial t}\mathrm{d}t+
+    \frac{\partial f}{\partial B}\mathrm{d}B(t)+
+    \frac{1}{2}\frac{\partial^2 f}{\partial B^2}\mathrm{d}B(t)^2.
+\end{equation}
+基于此，我们能够给出大名鼎鼎的 Ito 公式：
+\begin{equation}
+    \mathrm{d}f(t,B(t))=
+    \frac{\partial f}{\partial t}\mathrm{d}t+
+    \frac{\partial f}{\partial B}\mathrm{d}B(t)+
+    \frac{1}{2}\frac{\partial^2 f}{\partial B^2}\mathrm{d}t.
+\end{equation}
+
+\begin{example}
+Ito 公式是随机微积分中一个非常重要的成果。借助 Ito 公式，我们可以计算一些随机微积分。比如说：
+\begin{equation}
+   \int_{0}^{1}B(t)\mathrm{d}B(t).
+\end{equation}
+\end{example}
+
+根据 Ito 公式，我们有
+\begin{equation}
+\mathrm{d}\left(\frac{1}{2}B^2(t)\right)
+=
+0+B(t)\mathrm{d}B(t)+\frac{\mathrm{d}t}{2}.
+\end{equation}
+因此，
+\begin{equation}
+\begin{aligned}
+   \int_{0}^{1}B(t)\mathrm{d}B(t)
+    &=
+    \int_{0}^{1}
+    \mathrm{d}\left(\frac{1}{2}B^2(t)\right)-\frac{1}{2}\mathrm{d}t\\
+    &=
+    \left.\frac{1}{2}B^2(t)-\frac{1}{2}t\right|_0^1\\
+    &=
+    \frac{1}{2}B^2(1)-\frac{1}{2}.
+\end{aligned}
+\end{equation}
+
+下面，我们利用 Ito 公式来分析几何布朗运动：
+\begin{equation}
+    S(t)=\exp\left(\mu t+\sigma^2B(t)\right).
+\end{equation}
+则
+\begin{equation}
+    \begin{aligned}
+        \mathrm{d}S(t)
+        &=
+        \mathrm{d}\exp\left(\mu t+\sigma^2B(t)\right)\\
+        &=
+        \exp\left(\sigma^2B(t)\right)\mathrm{d}\exp\left(\mu t\right)
+        +
+        \exp\left(\mu t\right)\mathrm{d}\exp\left(\sigma^2B(t)\right)\\
+        &=
+        \exp\left(\sigma^2B(t)\right)\exp\left(\mu t\right)\mu\mathrm{d}t+\\
+        &\quad 
+        \exp\left(\mu t\right)
+        \left(
+            \exp\left(\sigma^2B(t)\right)\sigma^2\mathrm{d}B(t)+
+            \frac{1}{2}\exp\left(\sigma^2B(t)\right)\sigma^4\mathrm{d}t
+        \right)\\
+        &=
+        \exp\left(\mu t+\sigma^2B(t)\right)
+        \left(
+            \left(\mu+\frac{\sigma^4}{2}\right)\mathrm{d}t+\sigma^2\mathrm{d}B(t)
+        \right)\\
+        &=
+        S(t)
+        \left(
+            \left(\mu+\frac{\sigma^4}{2}\right)\mathrm{d}t+\sigma^2\mathrm{d}B(t)
+        \right).
+    \end{aligned}
+\end{equation}
+
+\paragraph{Black-Scholes 方程}在 Ito 公式的基础上，Balck-Scholes-Merton 三人于 1973 年提出了 Black-Scholes 模型，用于期权定价 $V(t,S(t))$。
+
+在金融市场中，一种常见的风险对冲手段是利用卖股票的钱来买期权。这被称为资产组合 (portfolio)：
+\begin{equation}
+    P(t)=V(t,S(t))-\alpha S(t).
+\end{equation}
+我们希望我们的 portfolio 随着时间的变化能够做到稳赚不赔：
+\begin{equation}
+    \mathrm{d}P(t)=r P(t) \mathrm{d}t.
+\end{equation}
+其中 $r$ 是无风险利率。
+
+根据 Ito 公式，等式的左侧为
+\begin{equation}
+    \begin{aligned}
+        \mathrm{d}P(t)
+        &=
+        \mathrm{d}V(t,S(t))-\alpha \mathrm{d}S(t)\\
+        &=
+        \frac{\partial V}{\partial t}\mathrm{d}t+
+       \left(\frac{\partial V}{\partial S}-\alpha\right)\mathrm{d}S(t)+
+       \frac{1}{2}\frac{\partial^2 V}{\partial S^2}\mathrm{d}S(t)^2\\
+        &=
+        \frac{\partial V}{\partial t}\mathrm{d}t+
+       \left(\frac{\partial V}{\partial S}-\alpha\right)\mathrm{d}S(t)+
+       \frac{1}{2}\frac{\partial^2 V}{\partial S^2}
+       \left( \sigma^4S^2(t)\mathrm{d}t \right).
+    \end{aligned}
+\end{equation}
+其中，$\sigma$ 称为标的资产价格的波动率（年化标准差）。
+
+为了让等式左右两侧相等，就需要把 $\mathrm{d}S(t)$ 有关的项消掉。因此，我们投资组合的比例为：
+\begin{equation}
+    \alpha=\frac{\partial V}{\partial S}.
+\end{equation}
+这种方式称为 Delta 对冲。此时，我们有：
+\begin{equation}
+   \left(\frac{\partial V}{\partial t}+
+   \frac{1}{2}\sigma^4S^2\frac{\partial^2 V}{\partial S^2}
+   \right)\mathrm{d}t
+   =
+   r\left(V-\frac{\partial V}{\partial S} S\right)\mathrm{d}t.
+\end{equation}
+消去 $\mathrm{d}t$ 后，我们得到了著名的 Black-Scholes 方程
+\begin{equation}
+   \frac{\partial V}{\partial t}+
+   \frac{1}{2}\sigma^4S^2\frac{\partial^2 V}{\partial S^2}
+   +rS\frac{\partial V}{\partial S}-rV
+   =0.
+\end{equation}
+
+偏微分方程的初始条件（行权日的期权价格）为 $V(T)=\max(0,S(T)-K)$，$K$ 是期权的行权价格。由此，我们可以反推交易日的期权价格 $V(0)$。Black-Scholes 方程的解为如下：
+\begin{itemize}
+    \item 对于看涨期权，其交易价格应该为：
+    \begin{equation}
+        C=S_0N(d_1)-K\exp(-rT)N(d_2).
+    \end{equation}
+    \item 对于看跌期权，其交易价格应该为：
+    \begin{equation}
+        P=K\exp(-rT)N(-d_2)-S_0N(-d_1).
+    \end{equation}
+\end{itemize}
+其中：
+\begin{itemize}
+    \item $S_0$ 是标的资产的初始价格。
+    \item $K$ 是期权的行权价格。
+    \item $T$ 是期权的到期权时间。
+    \item $r$ 是无风险利率。
+    \item $N(\cdot)$ 是标准高斯分布 $\mathcal{N}(0,1)$ 的累积分布函数
+    \begin{equation}
+        N(x)=\int_{-\infty}^{x}\frac{1}{\sqrt{2\pi}}\exp\left(-\frac{1}{2}x^2\right)\mathrm{d}x
+    \end{equation}
+    \item $d_1$ 和 $d_2$ 是 Black-Scholes 模型中的参数。
+    \begin{equation}
+        d_1=\frac{\ln(S_0/K)+(r+\sigma^2/2)T}{\sigma\sqrt{T}},\qquad
+        d_2=d_1-\sigma\sqrt{T}.
+    \end{equation}
+\end{itemize}

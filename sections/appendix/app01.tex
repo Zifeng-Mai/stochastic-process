@@ -1,0 +1,860 @@
+\chapter{Proofs}
+
+\section{第三章}
+
+\subsection{Bochner 定理}
+\label{proof:bochner}
+\begin{lemma}[复指数的正定性]
+    复指数 $\exp(j\omega x)$ 是正定函数。
+    \label{lemma:complex_exp}
+\end{lemma}
+
+\begin{proof}[lemma:complex_exp]
+    $\forall n,\forall x_1,\dots,x_n$，我们构建矩阵：
+    \begin{equation}
+        R_{ij}=\exp(j\omega (x_i-x_j)).
+    \end{equation}
+    $\forall z=(z_1,\dots,z_n)^{\top}\in\mathbb{C}^n$，我们有：
+    \begin{equation}
+        \begin{aligned}
+            z^HRz
+            &=\sum_{i=1}^n\sum_{j=1}^n R_{ij}z_i\overline{z_j}\\
+            &=\sum_{i=1}^n\sum_{j=1}^n \exp(j\omega (x_i-x_j))z_i\overline{z_j}\\
+            &=\left(\sum_{i=1}^n \exp(j\omega x_i)z_i\right)\left(\sum_{j=1}^n \exp(-j\omega x_j)\overline{z_j}\right)\\
+            &=\left(\sum_{i=1}^n \exp(j\omega x_i)z_i\right)\left(\overline{\sum_{j=1}^n \exp(j\omega x_j)z_j}\right)\\
+            &=\left\vert \sum_{i=1}^n \exp(j\omega x_i)z_i\right\vert^2\\
+            &\ge 0.
+        \end{aligned}
+    \end{equation}
+    因此复指数 $\exp(j\omega x)$ 是正定的。
+\end{proof}
+
+\begin{proof}[thm:bochner]
+    首先证明充分性。考虑 $f(x)$ 的傅里叶变换 $\mathcal{F}(\omega)$ \Eq{eq:fourier_transform}。当 $\mathcal{F}(\omega)\ge 0$ 时，我们希望证明 $f(x)$ 是正定的。
+
+    \Lemma{lemma:complex_exp} 表明，复指数 $\exp(j\omega x)$ 是正定函数。正定函数用正系数做线性组合，得到的函数仍然是正定的，即 $\forall f_1,\dots,f_n\ge 0$，$\sum_{i=1}^n f_i\exp(j\omega x)$ 是正定的。令 $n\to\infty$ 就可以得到：
+    \begin{equation}
+        f(x)=\int_{-\infty}^{\infty}\underbrace{\frac{1}{2\pi}\mathcal{F}(\omega)}_{\ge 0}\exp(j\omega x)\mathrm{d}\omega
+    \end{equation}
+    一定是正定的，充分性得证。
+
+    再证必要性。给定 $n$，$\forall x_1,\dots,x_n$，我们取 $z=\left(\exp(-j\omega x_1),\dots,\exp(-j\omega x_n)\right)^\top$，令矩阵 $R_{ij}=f(x_i-x_j)$。由于 $f(x)$ 是正定的，我们有：
+    \begin{equation}
+        \begin{aligned}
+            z^HRz
+            &=\sum_{i=1}^n\sum_{j=1}^n f(x_i-x_j)\exp(-j\omega x_i)\overline{\exp(-j\omega x_j)}\\
+            &=\sum_{i=1}^n\sum_{j=1}^n f(x_i-x_j)\exp(-j\omega (x_i-x_j))\\
+            &\ge 0.
+        \end{aligned}
+    \end{equation}
+
+    下面我们对上式的求和进行连续化。由于求和连续化之后应当变为有限区间上的积分，然后再对积分上下限取极限才能得到傅里叶变换中的无穷积分形式，因此我们这里的连续化也是遵循这两步。
+    \begin{equation}
+        \begin{aligned}
+            \frac{1}{T}z^HRz
+            &=\frac{1}{T}\sum_{i=1}^n\sum_{j=1}^n f(x_i-x_j)\exp(-j\omega (x_i-x_j))\\
+            &\to \frac{1}{T}\int_{-\frac{T}{2}}^{\frac{T}{2}}\int_{-\frac{T}{2}}^{\frac{T}{2}} f(t-s)\exp(-j\omega (t-s))\mathrm{d}t\mathrm{d}s\\
+            &\ge 0.
+        \end{aligned}
+    \end{equation}
+    注意这里多乘了一个常数 $\frac{1}{T}$，是为了后续的推导更加方便，且乘这个常数并不会改变结论的成立。
+
+    我们令 $u=t-s,v=t+s$，换元得：
+    \begin{equation}
+        \begin{aligned}
+            \text{原式}
+            &=\frac{1}{T}\int_{-\frac{T}{2}}^{\frac{T}{2}}\int_{-\frac{T}{2}}^{\frac{T}{2}} f(t-s)\exp(-j\omega (t-s))\mathrm{d}t\mathrm{d}s\\
+            &=\frac{1}{T}\int_{-\frac{T}{2}}^{\frac{T}{2}}\int_{-\frac{T}{2}}^{\frac{T}{2}} f(u)\exp(-j\omega u)\mathrm{d}t\mathrm{d}s.
+            \label{eq:variable-change}
+        \end{aligned}
+    \end{equation}
+    其中，
+    \begin{equation}
+        \begin{aligned}
+            \mathrm{d}t\mathrm{d}s
+            &=\left\vert \det\left(\frac{\partial(t,s)}{\partial (u,v)}\right) \right\vert\mathrm{d}u\mathrm{d}v\\
+            &= \frac{1}{\left\vert\det\left(\frac{\partial(u,v)}{\partial (t,s)}\right)\right\vert} \mathrm{d}u\mathrm{d}v\\
+            &= \frac{1}{\left\vert\det
+            \begin{pmatrix}
+                1 & -1\\
+                1 & 1\\
+            \end{pmatrix}\right\vert}
+            \mathrm{d}u\mathrm{d}v\\
+            &=\frac{1}{2}\mathrm{d}u\mathrm{d}v.
+        \end{aligned}
+    \end{equation}
+    因此，
+    \begin{equation}
+        \begin{aligned}
+            \text{原式}
+            &=\frac{1}{T}\int_{-\frac{T}{2}}^{\frac{T}{2}}\int_{-\frac{T}{2}}^{\frac{T}{2}} f(u)\exp(-j\omega u)\mathrm{d}t\mathrm{d}s\\
+            &=\frac{1}{2T}\underset{\Omega}{\int\int} f(u)\exp(-j\omega u)\mathrm{d}u\mathrm{d}v.
+        \end{aligned}
+    \end{equation}
+    其中，积分区域 $\Omega$ 是下面的正方形：
+    \begin{center}
+        \includegraphics[width=0.3\textwidth]{pics/Bochner.png}
+    \end{center}
+
+    我们先对 $v$ 积分得：
+    \begin{equation}
+        \begin{aligned}
+            \text{原式}
+            &=\frac{1}{2T}\underset{\Omega}{\int\int} f(u)\exp(-j\omega u)\mathrm{d}u\mathrm{d}v\\
+            &=\frac{1}{2T}\left(
+                \int_{-T}^0f(u)\exp(-j\omega u)\mathrm{d}u\int_{-u-T}^{u+T}\mathrm{d}v + 
+                \int_{0}^{T}f(u)\exp(-j\omega u)\mathrm{d}u\int_{u-T}^{-u+T}\mathrm{d}v
+            \right)\\
+            &=\frac{1}{2T}\left(
+                \int_{-T}^0f(u)\exp(-j\omega u)2(u+T)\mathrm{d}u - 
+                \int_{0}^{T}f(u)\exp(-j\omega u)2(u-T)\mathrm{d}u\
+            \right)\\
+            &=\frac{1}{T}\int_{-T}^{T}(T-\vert u\vert)f(u)\exp(-j\omega u)\mathrm{d}u\\
+            &=\int_{-T}^{T}(1-\frac{\vert u\vert}{T})f(u)\exp(-j\omega u)\mathrm{d}u\\
+            &\ge 0.
+        \end{aligned}
+    \end{equation}
+    我们令积分上下限 $T\to\infty$，则有
+    \begin{equation}
+        \lim_{T\to\infty}\int_{-T}^{T}(1-\frac{\vert u\vert}{T})f(u)\exp(-j\omega u)\mathrm{d}u
+        =\int_{-\infty}^{\infty}f(u)\exp(-j\omega u)\mathrm{d}u
+        =\mathcal{F}(\omega)
+        \ge 0.
+    \end{equation}
+    必要性得证。
+\end{proof}
+
+\section{第四章}
+
+\subsection{投影是最优线性估计}
+\label{proof:optimal-linear-imator}
+\begin{proof}[lemma:optimal-linear-imator]
+    我们需要证明优化问题
+    \begin{equation}
+        \min_{a,b\in\mathbb{R}} \mathbb{E}\left[(X_1-(a+bX_2))^2\right]
+    \end{equation}
+    的最优解为：
+    \begin{equation}
+        \begin{aligned}
+            b&=\frac{\sigma_{12}}{\sigma_{22}},\\
+            a&=\mu_1-b\mu_2.
+        \end{aligned}
+    \end{equation}
+
+    定义均方损失函数：
+    \begin{equation}
+        \mathcal{J}=\mathbb{E}\left[(X_1-a-bX_2)^2\right].
+    \end{equation}
+    对 $a$ 求偏导得：
+    \begin{equation}
+        \frac{\partial\mathcal{J}}{\partial a}=2\mathbb{E}\left[(X_1-a-bX_2)\right].
+    \end{equation}
+    令上式为0，解得：
+    \begin{equation}
+        \mathbb{E}[X_1]-a-b\mathbb{E}[X_2]=0.
+    \end{equation}
+    即 $a=\mu_1-b\mu_2$。
+
+    代入 $\mathcal{J}$ 得：
+    \begin{equation}
+    \begin{aligned}
+        \mathcal{J}(b)
+        &=\mathbb{E}\left[((X_1-\mu_1)-b(X_2-\mu_2))^2\right]\\
+        &=\sigma_{11}-2b\sigma_{12}+b^2\sigma_{22}.
+    \end{aligned}
+    \end{equation}
+    对 $b$ 求偏导得：
+    \begin{equation}
+        \frac{\partial\mathcal{J}}{\partial b}
+        = -2\sigma_{12}+2b\sigma_{22}.
+    \end{equation}
+    令上式为0，解得：
+    \begin{equation}
+        b=\frac{\sigma_{12}}{\sigma_{22}}.
+    \end{equation}
+    得证。
+\end{proof}
+
+\subsection{\Eq{eq:moment-4} 的二阶版本推导}
+\label{apd:moment-2}
+我们现在来推导一下 $n=2$ 时\Eq{eq:moment-4} 的形式。
+\begin{equation}
+\begin{aligned}
+    &\quad\ \frac{\partial^2}{\partial \omega_1 \partial \omega_2}
+    \exp\left(
+        -\frac{1}{2}
+        \sum_{i,j=1}^2\Sigma_{ij}\omega_i\omega_j
+    \right)\\
+    &=
+    \frac{\partial^2}{\partial \omega_1 \partial \omega_2}
+    \exp\left(
+        -\frac{1}{2}
+        \left(
+            \Sigma_{11}\omega_1^2+2\Sigma_{12}\omega_1\omega_2+\Sigma_{22}\omega_2^2
+        \right)
+    \right)\\
+    &=
+    -\frac{\partial}{\partial \omega_2}\left[
+    \left(\Sigma_{11}\omega_1+\Sigma_{12}\omega_2\right)
+    \exp\left(
+        \cdots
+    \right)
+    \right]\\
+    &=
+    -\Sigma_{12}+\left(\Sigma_{12}\omega_1+\Sigma_{22}\omega_2\right)
+    \exp\left(
+        \cdots
+    \right).
+\end{aligned}
+\end{equation}
+
+令 $\omega_1=\omega_2=0$，指数项就变成 0。因此，有
+\begin{equation}
+    \left.\frac{\partial^2}{\partial \omega_1 \partial \omega_2}
+    \exp\left(
+        -\frac{1}{2}
+        \sum_{i,j=1}^2\Sigma_{ij}\omega_i\omega_j
+    \right)\right|_{\omega_1=\omega_2=0}=-\Sigma_{12}.
+\end{equation}
+因此，我们有：
+\begin{equation}
+        \frac{1}{j^2}
+        \left.\frac{\partial^2}{\partial \omega_1 \partial \omega_2}
+        \exp\left(
+            -\frac{1}{2}
+            \sum_{i,j=1}^2\Sigma_{ij}\omega_i\omega_j
+        \right)\right|_{\omega_1=\omega_2=0}\
+        =\frac{1}{j^2}\cdot-\Sigma_{12}
+        =\Sigma_{12}
+        =\mathbb{E}[X_1X_2].
+\end{equation}
+
+\subsection{反正弦率}
+\label{apd:arcsin-law}
+
+我们准备换元。令
+\begin{equation}
+    \begin{cases}
+        y_1=\frac{x_1}{\sqrt{1-\rho^2}\sigma_1}\\
+        y_2=\frac{x_2}{\sqrt{1-\rho^2}\sigma_2}
+    \end{cases}.
+\end{equation}
+首先我们算雅可比行列式：
+\begin{equation}
+    \mathrm{d}x_1\mathrm{d}x_2
+    =
+    \left(1-\rho^2\right)\sigma_1\sigma_2\mathrm{d}y_1\mathrm{d}y_2.
+\end{equation}
+此时，原式变为：
+\begin{equation}
+    \begin{aligned}
+        \Pr(X(t)X(s) > 0)
+        &=
+        2\int_{0}^{\infty}
+        \int_{0}^{\infty}
+        f_{X_1,X_2}(x_1,x_2)
+        \mathrm{d}x_1\mathrm{d}x_2\\
+        &=
+        \int_{0}^{\infty}
+        \int_{0}^{\infty}
+        \frac{1}{\pi\sigma_1\sigma_2\sqrt{1-\rho^2}}
+        \exp\left(
+            -\frac{1}{2\left(1-\rho^2\right)}
+            \left(
+                \left(\frac{x_1}{\sigma_1}\right)^2+
+                \left(\frac{x_2}{\sigma_2}\right)^2-
+                2\rho \left(\frac{x_1}{\sigma_1}\right)\left(\frac{x_2}{\sigma_2}\right)
+            \right)
+        \right)
+        \mathrm{d}x_1\mathrm{d}x_2\\
+        &=
+        \int_{0}^{\infty}
+        \int_{0}^{\infty}
+        \frac{\sqrt{1-\rho^2}}{\pi}
+        \exp\left(
+            -\frac{1}{2}
+            \left(
+                y_1^2+
+                y_2^2-
+                2\rho y_1y_2
+            \right)
+        \right)
+        \mathrm{d}y_1\mathrm{d}y_2.
+    \end{aligned}
+\end{equation}
+
+下面我们的任务就是把交叉项 $y_1y_2$ 给消掉。当然我们可以配方，但这里我们展示另一种方法，继续积分换元。我们令：
+\begin{equation}
+    \begin{cases}
+        y_1=u-v\\
+        y_2=u+v
+    \end{cases}.
+\end{equation}
+我们先算雅可比：
+\begin{equation}
+    \begin{aligned}
+        \mathrm{d}y_1\mathrm{d}y_2
+        &=
+        \left\vert \frac{\partial (y_1,y_2)}{\partial (u,v)} \right\vert
+        \mathrm{d}u\mathrm{d}v\\
+        &=
+        \left\vert 
+            \det
+            \begin{pmatrix}
+                1&-1\\1&1
+            \end{pmatrix}
+        \right\vert
+        \mathrm{d}u\mathrm{d}v\\
+        &=2\mathrm{d}u\mathrm{d}v.
+    \end{aligned}
+\end{equation}
+因此，原式变为：
+\begin{equation}
+    \begin{aligned}
+        \Pr(X(t)X(s) > 0)
+        &=
+        \int_{0}^{\infty}
+        \int_{0}^{\infty}
+        \frac{\sqrt{1-\rho^2}}{\pi}
+        \exp\left(
+            -\frac{1}{2}
+            \left(
+                y_1^2+
+                y_2^2-
+                2\rho y_1y_2
+            \right)
+        \right)
+        \mathrm{d}y_1\mathrm{d}y_2\\
+        &=
+        \int\int
+        \frac{2\sqrt{1-\rho^2}}{\pi}
+        \exp\left(
+            -\frac{1}{2}
+            \left(
+                (u-v)^2+
+                (u+v)^2-
+                2\rho \left(u^2-v^2\right)
+            \right)
+        \right)
+        \mathrm{d}u\mathrm{d}v\\
+        &=
+        \int\int
+        \frac{2\sqrt{1-\rho^2}}{\pi}
+        \exp\left(
+            -
+            \left(
+                (1-\rho)u^2+(1+\rho)v^2
+            \right)
+        \right)
+        \mathrm{d}u\mathrm{d}v.
+    \end{aligned}
+\end{equation}
+
+为了更方便积分，我们再换一次元，令：
+\begin{equation}
+    \begin{cases}
+        u'=\sqrt{1-\rho}u\\
+        v'=\sqrt{1+\rho}v
+    \end{cases}.
+\end{equation}
+雅可比为：
+\begin{equation}
+    \mathrm{d}u\mathrm{d}v
+    =
+    \frac{1}{\sqrt{1-\rho^2}}\mathrm{d}u'\mathrm{d}v'.
+\end{equation}
+因此，原式变为：
+\begin{equation}
+    \begin{aligned}
+        \Pr(X(t)X(s) > 0)
+        &=
+        \int\int
+        \frac{2\sqrt{1-\rho^2}}{\pi}
+        \exp\left(
+            -
+            \left(
+                (1-\rho)u^2+(1+\rho)v^2
+            \right)
+        \right)
+        \mathrm{d}u\mathrm{d}v\\
+        &=
+        \int\int _{\Omega}
+        \frac{2}{\pi}
+        \exp\left(
+            -\left(u'^2+v'^2\right)
+        \right)
+        \mathrm{d}u'\mathrm{d}v'.
+    \end{aligned}
+\end{equation}
+其中，积分区域为：
+\begin{equation}
+    \Omega=
+    \left\lbrace
+    (u,v)\mid
+    u\ge 0,
+    -\frac{\sqrt{1+\rho}}{\sqrt{1-\rho}} u \le v\le \frac{\sqrt{1+\rho}}{\sqrt{1-\rho}} u
+    \right\rbrace.
+\end{equation}
+
+为了求解这个高斯积分，常见的做法是使用极坐标变换。令：
+\begin{equation}
+\begin{cases}
+    u'=r\cos\theta\\
+    v'=r\sin\theta
+\end{cases}.
+\end{equation}
+极坐标变换的雅可比为：
+\begin{equation}
+    \mathrm{d}u'\mathrm{d}v'
+    =
+    r\mathrm{d}r\mathrm{d}\theta.
+\end{equation}
+换元之后，$r$ 的积分范围为 $0$ 到 $\infty$，而极角 $\theta$ 的积分范围为 $-\theta_0$ 到 $\theta_0$。其中，
+\begin{equation}
+    \tan\theta_0=\sqrt{\frac{1+\rho}{1-\rho}}.
+\end{equation}
+因此，原式变为：
+\begin{equation}
+    \begin{aligned}
+        \Pr(X(t)X(s) > 0)
+        &=
+        \int\int _{\Omega}
+        \frac{2}{\pi}
+        \exp\left(
+            -\left(u'^2+v'^2\right)
+        \right)
+        \mathrm{d}u'\mathrm{d}v'\\
+        &=
+        \int_{-\theta_0}^{\theta_0}
+        \int_{0}^{\infty}
+        \frac{2}{\pi}
+        \exp\left(
+            -r^2
+        \right)
+        r\mathrm{d}r
+        \mathrm{d}\theta\\
+        &=
+        \int_{-\theta_0}^{\theta_0}
+        \left.
+        -\frac{1}{\pi}
+        \exp\left(
+            -r^2
+        \right)
+        \right|_{0}^{\infty}
+        \mathrm{d}\theta\\
+        &=
+        \int_{-\theta_0}^{\theta_0}
+        \frac{1}{\pi}
+        \mathrm{d}\theta\\
+        &=\frac{2}{\pi}\theta_0.
+    \end{aligned}
+\end{equation}
+其实到这一步已经求解完成了，但是为了更加直观方便，我们还可以进一步变形。根据三角函数的万能公式：
+\begin{equation}
+    \cos 2\theta_0
+    =\frac{1-\tan^2\theta_0}{1+\tan^2\theta_0}\\
+    =\frac{1-\frac{1+\rho}{1-\rho}}{1+\frac{1+\rho}{1-\rho}}\\
+    =-\rho.
+\end{equation}
+因此，原式变为：
+\begin{equation}
+    \begin{aligned}
+        \Pr(X(t)X(s) > 0)
+        &=\frac{2}{\pi}\theta_0\\
+        &=\frac{1}{\pi}\arccos(-\rho)\\
+        &=\frac{1}{\pi}\left(\frac{\pi}{2}-\arcsin(-\rho)\right)\\
+        &=\frac{1}{\pi}\left(\frac{\pi}{2}+\arcsin\rho\right)\\
+        &=\frac{1}{2}+\frac{1}{\pi}\arcsin\rho.
+    \end{aligned}
+\end{equation}
+
+\section{第五章}
+
+\subsection{柯西指数方程的解}
+\label{apd:cauchy_exp_sol}
+
+\begin{proposition}[柯西指数方程的解]
+    连续函数 $g(t)$ 满足柯西指数方程
+    \begin{equation}
+        \forall s,t\geq 0,\quad g(t+s)=g(t)g(s),
+    \end{equation}
+    当且仅当 $g(t)$ 是指数函数（排除 trivial 情况 $g(t)\equiv 0$）。
+    \label{prop:cauchy_exp}
+\end{proposition}
+
+\begin{lemma}
+    $g(t)$ 一定是正值。
+    \label{lemma:cauchy_exp_pos}
+\end{lemma}
+\begin{proof}[lemma:cauchy_exp_pos]
+    根据柯西指数方程，我们有：
+    \begin{equation}
+        g(t)=g^2\left(\frac{t}{2}\right)\geq 0.
+    \end{equation}
+    假设 $\exists t_0$，使得 $g(t_0)=0$，则不断递归使用柯西指数方程，我们可以得到：
+    \begin{equation}
+        g\left(\frac{t_0}{2}\right)=g\left(\frac{t_0}{4}\right)=\cdots=g\left(\frac{t_0}{2^n}\right)=0.
+    \end{equation}
+    根据连续性，令 $n\to\infty$ 得：
+    \begin{equation}
+        \lim_{n\to\infty} g\left(\frac{t_0}{2^n}\right)=g(0)=0.
+    \end{equation}
+    也就是说：
+    \begin{equation}
+        \forall t,\quad g(t)=g(t)g(0)=0.
+    \end{equation}
+    这就变成 trivial 情况 $g(t)\equiv 0$。排除。
+
+    综上所述，$\forall t$ 都有 $g(t) > 0$。
+\end{proof}
+
+\begin{proof}[prop:cauchy_exp]
+    由 \Lemma{lemma:cauchy_exp_pos}，我们可以令 $h(t)=\log g(t)$。我们的条件就变为：
+    \begin{equation}
+        \forall s,t\geq 0,\quad h(t+s)=h(t)+h(s)
+    \end{equation}
+    只要证明 $h(t)$ 一定是一个线性函数，则 $g(t)$ 就一定是一个指数函数。
+
+    \textbf{Case 1.} 当 $t=0$ 时，$h(0)=h(0)+h(0)$，因此 $h(0)=0$。
+
+    \textbf{Case 2.} 当 $t\in\mathbb{Z}^+$，有：
+    \begin{equation}
+        \begin{aligned}
+            h(t)
+            &=
+            h(t-1)+h(1)\\
+            &=
+            h(t-2)+2h(1)\\
+            &=
+            \cdots\\
+            &=
+            t\cdot h(1)\\
+            &=\lambda t.
+        \end{aligned}
+    \end{equation}
+
+    \textbf{Case 3.} 当 $t\in\mathbb{Z}^-$，有：
+    \begin{equation}
+        \begin{aligned}
+            h(t)
+            &=
+            0-h(-t)\\
+            &=
+            0-\lambda(-t)\\
+            &=\lambda t.
+        \end{aligned}
+    \end{equation}
+
+    \textbf{Case 4.} 当 $t=\frac{n}{m}\in\mathbb{Q}$，由于 $mh\left(\frac{1}{m}\right)=h(1)=\lambda$，因此：
+    \begin{equation}
+        \begin{aligned}
+            h(t)
+            &=
+            h\left(\frac{n}{m}\right)\\
+            &=
+            n\cdot h\left(\frac{1}{m}\right)\\
+            &=
+            n\cdot\frac{1}{m}\lambda\\
+            &=\lambda t.
+        \end{aligned}
+    \end{equation}
+
+    \textbf{Case 5.} 当 $t\in\mathbb{R}$ 时，根据实数的完备性，一定存在有理数列 $\lbrace q_k\rbrace\subseteq\mathbb{Q}$，使得 $q_k\to t$。因此，根据连续性：
+    \begin{equation}
+        \begin{aligned}
+            h(t)
+            &=
+            h\left(\lim_{k\to\infty} q_k\right)\\
+            &=
+            \lim_{k\to\infty}h\left( q_k\right)\\
+            &=
+            \lim_{k\to\infty}\lambda q_k\\
+            &=
+            \lambda t.
+        \end{aligned}
+    \end{equation}
+
+    综上所述，任取 $t\in\mathbb{R}$，都有 $h(t)=\lambda t$，因此 $g(t)=\exp(\lambda t)$。
+\end{proof}
+
+\subsection{非负随机变量的期望}
+\label{apd:nonnegative_random_variable_expectation}
+
+\begin{proof}[lemma:nonnegative_random_variable_expectation]
+    事实上：
+    \begin{equation}
+    \begin{aligned}
+        \int_{0}^{\infty} xf_X(x)\mathrm{d}x
+        &=
+        \int_{0}^{\infty} x\mathrm{d}F_X(x)\\
+        &=
+        \int_{0}^{\infty}\int_{0}^{x}\mathrm{d}t \mathrm{d}F_X(x)\\
+        &=
+        \int_{0}^{\infty}
+        \int_{t}^{\infty}
+        \mathrm{d}F_X(x)
+        \mathrm{d}t\\
+        &=
+        \int_{0}^{\infty}
+        \Pr(X > t)
+        \mathrm{d}t\\
+        &=
+        \int_{0}^{\infty} (1-F_X(x))\mathrm{d}x.
+    \end{aligned}
+    \end{equation}
+    得证。
+\end{proof}
+
+\subsection{对称函数}
+\label{apd:sym_function}
+
+\begin{proof}[lemma:sym-integral]
+    右侧的积分区域是一个 $n$ 维超立方体。这个超立方体中，正好可以被划分为多个子区域，每个子区域都类似左侧的积分区域，即：
+    \begin{equation}
+        0\leq \sigma(1)\leq \sigma(2)\leq\cdots\leq \sigma(n)\leq t
+    \end{equation}
+    由于对称群中正好有 $n!$ 个排列，因此这样的子区域正好有 $n!$ 个。又根据对称性，对称函数在所有子区域上的积分都是相等的。因此，每个子区域上的积分正好是超立方体上的积分的 $1/n!$。（$n$ 维标准单纯形的体积是 $1/n!$）
+\end{proof}
+
+下面我们证明\Eq{eq:T-t-distribution} 是一个概率密度。
+
+\paragraph{直接积分}“要么顶天要么立地”
+\begin{equation}
+\begin{aligned}
+    &\quad\ \int_{0}^{t}\cdots \int_{0}^{t}
+    f_{S_1,\dots,S_n\mid N(t)=n}(x_1,\dots,x_n)
+    \mathrm{d}x_1\cdots\mathrm{d}x_n\\
+    &=
+    \int_{0}^{t}\cdots \int_{0}^{t}
+    \mathbb{I}(0\leq x_1\leq x_2\leq\cdots\leq x_n\leq t)
+    \frac{n!}{t^n}
+    \mathrm{d}x_1\cdots\mathrm{d}x_n\\
+    &=
+    \frac{n!}{t^n}
+    \int_{0}^{t}\int_{0}^{x_n}\cdots \int_{0}^{x_3}\int_{0}^{x_2}
+    \mathrm{d}x_1\cdots\mathrm{d}x_n\\
+    &=
+    \frac{n!}{t^n}
+    \int_{0}^{t}\int_{0}^{x_n}\cdots \int_{0}^{x_3}
+    x_2
+    \mathrm{d}x_2\cdots\mathrm{d}x_n\\
+    &=
+    \frac{n!}{t^n}
+    \frac{1}{2!}
+    \int_{0}^{t}\int_{0}^{x_n}\cdots \int_{0}^{x_4}
+    x_3^2
+    \mathrm{d}x_3\cdots\mathrm{d}x_n\\
+    &=
+    \frac{n!}{t^n}
+    \frac{1}{3!}
+    \int_{0}^{t}\int_{0}^{x_n}\cdots \int_{0}^{x_5}
+    x_4^3
+    \mathrm{d}x_4\cdots\mathrm{d}x_n\\
+    &=
+    \cdots\\
+    &=
+    \frac{n!}{t^n}
+    \frac{1}{(n-1)!}
+    \int_{0}^{t}
+    x_n^{n-1}
+    \mathrm{d}x_n\\
+    &=1.
+\end{aligned}
+\end{equation}
+
+当然，也可以这么做
+\begin{equation}
+\begin{aligned}
+    &\quad\ \int_{0}^{t}\cdots \int_{0}^{t}
+    f_{S_1,\dots,S_n\mid N(t)=n}(x_1,\dots,x_n)
+    \mathrm{d}x_1\cdots\mathrm{d}x_n\\
+    &=
+    \int_{0}^{t}\cdots \int_{0}^{t}
+    \mathbb{I}(0\leq x_1\leq x_2\leq\cdots\leq x_n\leq t)
+    \frac{n!}{t^n}
+    \mathrm{d}x_1\cdots\mathrm{d}x_n\\
+    &=
+    \frac{n!}{t^n}
+    \int_{0}^{t}\int_{x_1}^{t}\cdots\int_{x_{n-2}}^{t}\int_{x_{n-1}}^{t}
+    \mathrm{d}x_n\cdots\mathrm{d}x_1
+\end{aligned}
+\end{equation}
+
+\subsection{顺序统计量的联合密度}
+\label{apd:order-statistic-density}
+
+\begin{proof}[prop:order-statistic-density]
+    首先，我们来考察一下 $X_{(n)}=\max(X_1,\dots,X_n)$ 的概率分布。
+    \begin{equation}
+        \begin{aligned}
+            F_{X_{(n)}}(x)
+            &=
+            \Pr(X_{(n)}\leq x)\\
+            &=
+            \Pr(\max(X_1,\dots,X_n)\leq x)\\
+            &=
+            \Pr(X_1\leq x, \dots, X_n\leq x)\\
+            &=
+            \prod_{k=1}^n \Pr(X_k\leq x)\\
+            &=
+            [F_{X_1}(x)]^n.
+        \end{aligned}
+    \end{equation}
+    因此，其概率密度为：
+    \begin{equation}
+        f_{X_{(n)}}(x)
+        =
+        \frac{\mathrm{d}}{\mathrm{d}x}
+        [F_{X_1}(x)]^n
+        =
+        n[F_{X_1}(x)]^{n-1}f_{X_1}(x).
+    \end{equation}
+
+    同理，$X_{(1)}=\min(X_1,\dots,X_n)$ 的概率分布为：
+    \begin{equation}
+        \begin{aligned}
+            F_{X_{(1)}}(x)
+            &=
+            \Pr(X_{(1)}\leq x)\\
+            &=
+            \Pr(\min(X_1,\dots,X_n)\leq x)\\
+            &=
+            1-\Pr(\min(X_1,\dots,X_n) > x)\\
+            &=
+            1-\Pr(X_1 > x, \dots, X_n > x)\\
+            &=
+            1-\prod_{k=1}^n \Pr(X_k > x)\\
+            &=
+            1-(1-F_{X_1}(x))^n.
+        \end{aligned}
+    \end{equation}
+    因此其概率密度为:
+    \begin{equation}
+        f_{X_{(n)}}(x)
+        =
+        \frac{\mathrm{d}}{\mathrm{d}x}
+        1-(1-F_{X_1}(x))^n
+        =
+        n[1-F_{X_1}(x)]^{n-1}f_{X_1}(x).
+    \end{equation}
+    一头一尾的都好做，比较难做的是中间的情况。我们来考察 $X_{(k)}$ 的概率分布。
+    \begin{equation}
+        F_{X_{(k)}}(x)
+        =
+        \Pr(X_{(k)}\leq x).
+    \end{equation}
+
+    这个时候做概率转换很难做。此时，我们考虑使用微元法，让 $X_{k}$ 落在某个微元 $(x,x+\Delta x]$ 中，在前面还有 $k-1$ 个元素，后面还有 $n-k$ 个元素。
+
+    注意，这里的表述是前面还有 $k-1$ 个元素，并不一定就是 $X_{1},\dots,X_{k-1}$，而是任取 $k-1$ 个元素。同理，后面也不一定是 $X_{k+1},\dots,X_{n}$。这里的情况总共有 $\binom{n}{k-1}\binom{n-k+1}{n-k}$ 种。因此，我们有
+    \begin{equation}
+        \begin{aligned}
+            &\quad\ f_{X_{(k)}}(x)\\
+            &=
+            \lim_{\Delta x\to 0}
+            \frac{1}{\Delta x}
+            \binom{n}{k-1}\binom{n-k+1}{n-k}
+            \Pr(X_{1},\dots,X_{k-1}\leq x, X_{k}\in (x,x+\Delta x], X_{k+1},\dots,X_{n} > x+\Delta x)\\
+            &=
+            \lim_{\Delta x\to 0}
+            \frac{1}{\Delta x}
+            \binom{n}{k-1}\binom{n-k+1}{n-k}
+            (F_{X_1}(x))^{k-1}
+            (F_{X_1}(x+\Delta x)-F_{X_1}(x))
+            (1-F_{X_1}(x+\Delta x))^{n-k}\\
+            &=
+            \binom{n}{k-1}\binom{n-k+1}{n-k}
+            (F_{X_1}(x))^{k-1}
+            f_{X_1}(x)
+            (1-F_{X_1}(x))^{n-k}.
+        \end{aligned}
+    \end{equation}
+
+    这种形式的结果远远不止求一维概率，我们可以直接写出更高维概率分布的密度。比如说：
+    \begin{equation}
+        \begin{aligned}
+            &\quad\ f_{X_{(k)},X_{(m)}}(x_k,x_m)\\
+            &=
+            \binom{n}{k-1}
+            \binom{n-k+1}{m-k-1}
+            \binom{n-m+2}{n-m}
+            \binom{2}{1}\\
+            &\quad\ 
+            (F_{X_1}(x_k))^{k-1}
+            (F_{X_1}(x_m)-F_{X_1}(x_k))^{m-k-1}
+            (1-F_{X_1}(x_m))^{n-m}\\
+            &\quad\ 
+            f_{X_1}(x_k)
+            f_{X_1}(x_m).
+        \end{aligned}
+    \end{equation}
+    甚至，我们可以直接写出 $n$ 维的联合概率密度。此时，所有随机变量都处于某个微元之中，我们甚至更好写：
+    \begin{equation}
+        \begin{aligned}
+            f_{X_{(1)},\dots,X_{(n)}}(x_1,\dots,x_n)
+            &=
+            \binom{n}{1}\binom{n-1}{1}\cdots\binom{2}{1}\binom{1}{1}
+            f_{X_1}(x_1)f_{X_1}(x_2)\cdots f_{X_1}(x_n)\\
+            &=
+            n!\prod_{k=1}^n f_{X_1}(x_k).
+        \end{aligned}
+    \end{equation}
+    当然，我们也不能忘了顺序的问题。所以实际上的联合概率密度为：
+    \begin{equation}
+        f_{X_{(1)},\dots,X_{(n)}}(x_1,\dots,x_n)=
+        \begin{cases}
+            n!\prod_{k=1}^n f_{X_1}(x_k),& x_1\leq x_2\leq\dots\leq x_n\\
+            0,& \text{otherwise}
+        \end{cases}.
+    \end{equation}
+\end{proof}
+
+\section{第六章}
+
+\subsection{马尔可夫性两种定义的等价性}
+\label{apd:markov-definition}
+
+\paragraph[式 6.1 推出式 6.2]{\Eq{eq:markov-1} $\implies$ \Eq{eq:markov-2}} 考虑\Eq{eq:markov-2} 的等式左侧：
+\begin{equation}
+    \begin{aligned}
+        \text{LHS}
+        &=
+        \Pr(X_{n+1},X_{< n}\mid X_n)\\
+        &=
+        \Pr(X_{n+1}\mid X_n,X_{< n})
+        \Pr(X_{< n}\mid X_n)\\
+        &=
+        \Pr(X_{n+1}\mid X_n)
+        \Pr(X_{< n}\mid X_n)\\
+        &=\text{RHS}.
+    \end{aligned}
+\end{equation}
+
+\paragraph[式 6.2 推出式 6.1]{\Eq{eq:markov-2} $\implies$ \Eq{eq:markov-1}} 同理，考虑\Eq{eq:markov-1} 的等式左侧：
+\begin{equation}
+    \begin{aligned}
+        \text{LHS}
+        &=
+        \Pr(X_{n+1}\mid X_{n},X_{< n})\\
+        &=
+        \frac{\Pr(X_{n+1},X_{< n}\mid X_{n})}{\Pr(X_{< n}\mid X_n)}\\
+        &=
+        \Pr(X_{n+1}\mid X_{n})\\
+        &=\text{RHS}.
+    \end{aligned}
+\end{equation}
+
+\subsection{不可约两种定义的等价性}
+\label{apd:irreducible}
+
+下面我们证明不可约的两种定义是等价的。
+\begin{enumerate}
+    \item $S$ 没有闭的真子集。
+    \item $S$ 中的任意两个状态都是相通的。
+\end{enumerate}
+
+\paragraph{2 $\implies$ 1}这个证明比较简单。如果存在某个闭的真子集 $C\subseteq S$，那么 $\forall i\in C,j\notin C$，状态 $i$ 都不可达状态 $j$。这与相通性矛盾。
+
+\paragraph{1 $\implies$ 2}任取 $i\in S$，定义 $A_i$ 为从 $i$ 出发的所有可达状态的集合集。只要证明 $A_i$ 是闭集，由于 $S$ 没有闭的真子集，所以 $A_i=S$ 也是闭集。由 $i$ 的任意性，就能证明 $S$ 中的任意两个状态都是相通的。也就是说，任取 $j\in A_i,k\notin A_i$，我们希望证明 $j$ 不可达 $k$。
+
+用反证法。如果 $j$ 可达 $k$，而 $i$ 可达 $j$，根据可达关系的传递性，$i$ 也可达 $k$。也就是说 $k\in A_i$，矛盾。

@@ -1,0 +1,863 @@
+\chapter{前置知识}
+
+\section{随机变量}
+
+随机变量是刻画随机现象数量特征的基本对象。随机过程中的每一个时刻所对应的状态，往往都可以看作一个随机变量，因此理解随机变量的分布与数字特征，是理解随机过程的基础。
+\begin{definition}[随机变量]
+随机变量 $X$ 是一个从样本空间 $\Omega$ 到实数空间 $\mathbb{R}$ 的映射
+\begin{equation}
+    X:\Omega \to \mathbb{R}.
+\end{equation}
+对于每个样本点 $\omega\in\Omega$，随机变量 $X$ 都对应一个实数 $X(\omega)$。
+\end{definition}
+按照取值集合的不同，随机变量通常分为离散型随机变量与连续型随机变量。离散型随机变量的可能取值至多可数，而连续型随机变量通常在某个区间上取值。
+
+\subsection{概率分布的表示方法}
+
+\begin{definition}[累计分布函数]
+随机变量 $X$ 的累计分布函数 (Cumulative Distribution Function, CDF) 定义为
+\begin{equation}
+    F_X(x)=\Pr(X\le x), \qquad x\in\mathbb{R}.
+\end{equation}
+\end{definition}
+
+累计分布函数完整描述了随机变量的概率分布，且满足以下基本性质：
+\begin{itemize}
+    \item $0\le F_X(x)\le 1$；
+    \item $F_X(x)$ 是单调不减函数；
+    \item $\lim_{x\to -\infty}F_X(x)=0$，$\lim_{x\to +\infty}F_X(x)=1$；
+    \item $F_X(x)$ 右连续。
+\end{itemize}
+
+\begin{definition}[概率质量函数]
+若 $X$ 为离散型随机变量，且其可能取值为 $\lbrace x_1,x_2,\cdots\rbrace$，则其概率质量函数 (Probability Mass Function, PMF) 定义为
+\begin{equation}
+    p_X(x_k)=\Pr(X=x_k),
+\end{equation}
+\end{definition}
+
+概率质量函数满足以下基本性质：
+\begin{itemize}
+    \item 非负性：$p_X(x_k)\ge 0$；
+    \item 归一性：$\sum_{k=1}^{\infty}p_X(x_k)=1$。
+\end{itemize}
+
+累计分布函数通过概率质量函数来表示：
+\begin{equation}
+    F_X(x)=\sum_{x_k\le x}p_X(x_k).
+\end{equation}
+
+\begin{definition}[概率密度函数]
+设 $X$ 为连续型随机变量，若存在非负函数 $f_X(x)$，使得
+\begin{equation}
+    F_X(x)=\int_{-\infty}^{x}f_X(t)\mathrm{d}t,
+\end{equation}
+则称 $f_X(x)$ 为 $X$ 的概率密度函数 (Probability Density Function, PDF)。
+\end{definition}
+
+概率密度函数满足以下基本性质：
+\begin{itemize}
+    \item 非负性：$f_X(x)\ge 0$；
+    \item 归一性：$\int_{-\infty}^{+\infty}f_X(x)\mathrm{d}x=1$。
+\end{itemize}   
+
+对于任意区间 $[a,b]$，有
+\begin{equation}
+    \Pr(a\le X\le b)=\int_a^b f_X(x)\mathrm{d}x.
+\end{equation}
+需要注意的是，密度函数本身不是概率，因此连续型随机变量在单点处满足 $\Pr(X=x)=0$。
+
+\subsection{单个随机变量的统计量}
+
+\begin{definition}[期望]
+期望描述随机变量取值的平均水平。若 $X$ 为离散型随机变量，则
+\begin{equation}
+    \mathbb{E}[X]=\sum_k x_k p_X(x_k).
+\end{equation}
+若 $X$ 为连续型随机变量，则
+\begin{equation}
+    \mathbb{E}[X]=\int_{-\infty}^{+\infty}x f_X(x)\mathrm{d}x.
+\end{equation}
+\end{definition}
+
+\begin{definition}[方差]
+方差描述随机变量围绕均值的波动程度，定义为
+\begin{equation}
+    \mathrm{Var}(X)=\mathbb{E}\left[(X-\mathbb{E}[X])^2\right].
+\end{equation}
+\end{definition}
+将上式展开可得常用公式
+\begin{equation}
+    \mathrm{Var}(X)=\mathbb{E}[X^2]-\left(\mathbb{E}[X]\right)^2.
+\end{equation}
+方差越大，则说明随机变量的离散程度越强。
+
+\begin{definition}[矩]
+随机变量的 $k$ 阶原点矩定义为
+\begin{equation}
+    \mathbb{E}[X^k],
+\end{equation}
+而 $k$ 阶中心矩定义为
+\begin{equation}
+    \mathbb{E}\left[(X-\mathbb{E}[X])^k\right].
+\end{equation}
+\end{definition}
+其中一阶原点矩就是期望，二阶中心矩就是方差。高阶矩可以进一步刻画分布的偏斜程度和尾部特征。
+
+\subsection{两个随机变量的关系}
+
+\begin{definition}[协方差]
+对于两个随机变量 $X$ 和 $Y$，协方差定义为
+\begin{equation}
+    \mathrm{Cov}(X,Y)=\mathbb{E}\left[(X-\mathbb{E}[X])(Y-\mathbb{E}[Y])\right].
+\end{equation}
+\end{definition}
+它衡量两个随机变量线性变化趋势的一致程度。等价地，
+\begin{equation}
+    \mathrm{Cov}(X,Y)=\mathbb{E}[XY]-\mathbb{E}[X]\mathbb{E}[Y].
+\end{equation}
+\begin{itemize}
+    \item 当 $\mathrm{Cov}(X,Y)>0$ 时，通常表明 $X$ 与 $Y$ 倾向于同向变化；
+    \item 当 $\mathrm{Cov}(X,Y)<0$ 时，通常表明二者倾向于反向变化；
+    \item 当 $\mathrm{Cov}(X,Y)=0$ 时，则称 $X$ 与 $Y$ 不相关。
+\end{itemize}
+\begin{remark}
+    不相关不一定独立，只说明不存在线性关系或不可线性表出。但独立则一定不相关。
+\end{remark}
+
+\begin{definition}[相关系数]
+为了消除量纲影响，常引入相关系数
+\begin{equation}
+    \rho_{XY}=\frac{\mathrm{Cov}(X,Y)}{\sqrt{\mathrm{Var}(X)}\sqrt{\mathrm{Var}(Y)}},
+    \label{eq:correlation}
+\end{equation}
+\end{definition}
+
+其中 $\rho_{XY}\in[-1,1]$。当 $\rho_{XY}=1$ 或 $\rho_{XY}=-1$ 时，表示完全线性相关；当 $\rho_{XY}=0$ 时，表示线性相关性不存在。
+
+在随机过程理论中，协方差与相关系数会自然推广为协方差函数和相关函数，用来描述不同时间点之间的依赖结构。
+
+\section{常见概率分布}
+
+随机过程常常由一族随机变量组成，而单个随机变量的分布类型又会直接影响过程的性质。本节列出后续章节最常见的几类概率分布。
+
+\subsection{均匀分布}
+
+均匀分布是最简单也是最基本的连续型概率分布之一，在随机过程理论中常用于建模等可能事件。
+
+\begin{definition}[均匀分布]
+若连续型随机变量 $X$ 在区间 $[a,b]$ 上具有常数概率密度函数
+\begin{equation}
+    f_X(x)=
+    \begin{cases}
+        \frac{1}{b-a}, & a\le x\le b,\\
+        0, & \text{其他},
+    \end{cases}
+\end{equation}
+则称 $X$ 服从区间 $[a,b]$ 上的均匀分布，记作
+\begin{equation}
+    X\sim U[a,b].
+\end{equation}
+\end{definition}
+
+均匀分布的累计分布函数为
+\begin{equation}
+    F_X(x)=
+    \begin{cases}
+        0, & x<a,\\
+        \frac{x-a}{b-a}, & a\le x\le b,\\
+        1, & x>b.
+    \end{cases}
+\end{equation}
+
+均匀分布的期望、方差和 $n$ 阶矩分别为：
+\begin{equation}
+    \mathbb{E}[X]=\frac{a+b}{2},\qquad
+    \mathrm{Var}(X)=\frac{(b-a)^2}{12},\qquad
+    \mathbb{E}[X^n]=\frac{b^{n+1}-a^{n+1}}{(n+1)(b-a)}.
+\end{equation}
+
+\subsection{高斯分布}
+
+\begin{definition}[$n$ 元高斯分布]
+\label{def:gaussian}
+设随机向量 $\mathbf{X}=(X_1,\cdots,X_n)^{\mathsf T}$ 的均值为 $\boldsymbol{\mu}\in\mathbb{R}^n$，协方差矩阵为对称半正定矩阵 $\Sigma\in\mathbb{R}^{n\times n}$，且联合分布具有密度
+\begin{equation}
+    f_{\mathbf{X}}(\mathbf{x})=\frac{1}{(2\pi)^{n/2}\sqrt{\det\Sigma}}
+    \exp\left(
+    -\frac{1}{2}(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}\Sigma^{-1}(\mathbf{x}-\boldsymbol{\mu})
+    \right),
+\end{equation}
+则称 $\mathbf{X}$ 服从 $n$ 维高斯分布 (Gaussian Distribution) 或 $n$ 维正态分布 (Normal Distribution)，记作
+\begin{equation}
+    \mathbf{X}\sim \mathcal{N}(\boldsymbol{\mu},\Sigma).
+\end{equation}
+\end{definition}
+
+\paragraph{一元高斯分布}当 $n=1$ 时，$X$ 服从一元高斯分布 $\mathcal{N}(\mu,\sigma^2)$，概率密度为
+\begin{equation}
+    f_X(x)=\frac{1}{\sqrt{2\pi}\sigma}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+\end{equation}
+
+\paragraph{二元高斯分布}当 $n=2$ 时，$(X_1,X_2)^{\mathsf T}$ 服从二元高斯分布 $\mathcal{N}(\mu_1,\mu_2,\sigma_1,\sigma_2,\rho)$，联合分布为
+\begin{equation}
+    f_{X_1,X_2}(x_1,x_2)=
+    \frac{1}{2\pi\sigma_1\sigma_2\sqrt{1-\rho^2}}
+    \exp\left(
+        -\frac{1}{2(1-\rho^2)}
+        \left(
+            \frac{(x_1-\mu_1)^2}{\sigma_1^2}+\frac{(x_2-\mu_2)^2}{\sigma_2^2}-2\rho\frac{(x_1-\mu_1)}{\sigma_1}\frac{(x_2-\mu_2)}{\sigma_2}
+        \right)
+    \right)
+\end{equation}
+其中，$\rho$ 为 $X_1$ 与 $X_2$ 的相关系数（\Eq{eq:correlation}）。二元高斯分布对应的协方差矩阵为
+\begin{equation}
+    \Sigma=
+    \begin{pmatrix}
+        \sigma_1^2 & \rho \sigma_1\sigma_2\\
+        \rho \sigma_1\sigma_2 & \sigma_2^2
+    \end{pmatrix}.
+\end{equation}
+
+\subsection{泊松分布}
+
+\begin{definition}[泊松分布]
+若离散型随机变量 $X$ 的概率质量函数为
+\begin{equation}
+    \Pr(X=k)=\frac{\lambda^k \exp(-\lambda)}{k!},\qquad k\in\mathbb{N},
+\end{equation}
+其中 $\lambda>0$，则称 $X$ 服从参数为 $\lambda$ 的泊松分布，记作
+\begin{equation}
+    X\sim \mathrm{Poisson}(\lambda).
+\end{equation}
+\end{definition}
+
+泊松分布常用于描述单位时间或单位区域内随机事件发生的次数，其期望与方差都等于
+\begin{equation}
+    \mathbb{E}[X]=\lambda,\qquad \mathrm{Var}(X)=\lambda.
+\end{equation}
+泊松过程中的增量分布正是泊松分布，因此它是研究计数过程时最基本的分布之一。
+
+\subsection{二项分布}
+
+\begin{definition}[二项分布]
+设进行 $n$ 次相互独立的伯努利试验，每次试验成功的概率均为 $p$，记随机变量 $X$ 为成功次数，则 $X$ 服从参数为 $n,p$ 的二项分布：
+\begin{equation}
+    \Pr(X=k)=\binom{n}{k}p^k(1-p)^{n-k},\qquad k=0,1,\cdots,n.
+\end{equation}
+记作
+\begin{equation}
+    X\sim \mathrm{Bin}(n,p).
+\end{equation}
+\end{definition}
+
+二项分布的期望与方差分别为
+\begin{equation}
+    \mathbb{E}[X]=np,\qquad \mathrm{Var}(X)=np(1-p).
+\end{equation}
+当 $n$ 很大而 $p$ 很小时，在适当条件下二项分布可以用泊松分布近似，这一关系在稀有事件建模中很常见。
+
+\subsection{伯努利分布/两点分布}
+
+\begin{definition}[伯努利分布]
+若随机变量 $X$ 只取 $0$ 和 $1$ 两个值，且
+\begin{equation}
+    \Pr(X=1)=p,\qquad \Pr(X=0)=1-p,\qquad 0\le p\le 1,
+\end{equation}
+则称 $X$ 服从参数为 $p$ 的伯努利分布，也称两点分布，记作
+\begin{equation}
+    X\sim 
+    \begin{pmatrix}
+        1&0\\p&1-p
+    \end{pmatrix}
+\end{equation}
+\end{definition}
+
+伯努利分布可以看作 $n=1$ 时的二项分布，其期望与方差分别为
+\begin{equation}
+    \mathbb{E}[X]=p,\qquad \mathrm{Var}(X)=p(1-p).
+\end{equation}
+
+\subsection{几何分布}
+
+\begin{definition}[几何分布]
+\label{def:geometric}
+设独立重复进行伯努利试验，每次成功概率为 $p$。若随机变量 $X$ 表示第一次成功所对应的试验次数，则 $X$ 服从参数为 $p$ 的几何分布，其概率质量函数为
+\begin{equation}
+    \Pr(X=k)=(1-p)^{k-1}p,\qquad k\in\mathbb{N},
+\end{equation}
+其中 $0<p<1$。
+\end{definition}
+
+几何分布的期望与方差为
+\begin{equation}
+    \mathbb{E}[X]=\frac{1}{p},\qquad \mathrm{Var}(X)=\frac{1-p}{p^2}.
+\end{equation}
+几何分布最重要的性质之一是无记忆性。
+\begin{property}[几何分布的无记忆性]
+    若 $X$ 服从参数为 $p$ 的几何分布，则对于任意正整数 $m,n$，有
+    \begin{equation}
+        \Pr(X>m+n\mid X>m)=\Pr(X>n).
+    \end{equation}
+    \label{property:no_memory}
+\end{property}
+\begin{proof}[property:no_memory]
+    根据定义，事件 $X > t$ 表示前 $t$ 次都没有成功，其概率为
+    \begin{equation}
+        \Pr(X > t)=(1-p)^{t}.
+    \end{equation}
+    因此
+    \begin{equation}
+        \begin{aligned}
+            \Pr(X>m+n\mid X>m)
+            &=
+            \frac{\Pr(X>m+n, X>m)}{\Pr(X>m)}\\
+            &=
+            \frac{\Pr(X>m+n)}{\Pr(X>m)}\\
+            &=
+            \frac{(1-p)^{m+n}}{(1-p)^m}\\
+            &=
+            (1-p)^{n}\\
+            &=
+            \Pr(X>n).
+        \end{aligned}
+    \end{equation}
+\end{proof}
+
+\subsection{指数分布}
+
+\begin{definition}[指数分布]
+若连续型随机变量 $X$ 的概率密度函数为
+\begin{equation}
+    f_X(x)=
+    \left\{
+    \begin{aligned}
+        &\lambda \exp(-\lambda x), && x\ge 0,\\
+        &0, && x<0,
+    \end{aligned}
+    \right.
+\end{equation}
+其中 $\lambda>0$，则称 $X$ 服从参数为 $\lambda$ 的指数分布，记作
+\begin{equation}
+    X\sim \mathrm{Exp}(\lambda).
+\end{equation}
+\end{definition}
+指数分布的分布函数为
+\begin{equation}
+    F_X(x)=
+    \left\{
+    \begin{aligned}
+        &1-\exp(-\lambda x), && x\ge 0,\\
+        &0, && x<0.
+    \end{aligned}
+    \right.
+\end{equation}
+其期望与方差分别为
+\begin{equation}
+    \mathbb{E}[X]=\frac{1}{\lambda},\qquad \mathrm{Var}(X)=\frac{1}{\lambda^2}.
+\end{equation}
+
+指数分布也具有无记忆性：
+\begin{equation}
+    \Pr(X>s+t\mid X>s)=\Pr(X>t),\qquad s,t\ge 0.
+\end{equation}
+\begin{proof}
+    指数分布的尾概率为
+    \begin{equation}
+        \Pr(X>t)=1-\Pr(X\geq t)=1-F_X(t)=\exp(-\lambda t).
+    \end{equation}
+    因此
+    \begin{equation}
+        \begin{aligned}
+            \Pr(X>s+t\mid X>s)
+            &=
+            \frac{\Pr(X>s+t, X>s)}{\Pr(X>s)}\\
+            &=
+            \frac{\Pr(X>s+t)}{\Pr(X>s)}\\
+            &=
+            \frac{\exp(-\lambda (s+t))}{\exp(-\lambda s)}\\
+            &=
+            \exp(-\lambda t)\\
+            &=
+            \Pr(X>t).
+        \end{aligned}
+    \end{equation}
+\end{proof}
+在泊松过程中，相邻两次事件发生之间的等待时间服从指数分布，因此指数分布是连接连续时间计数过程与等待时间分析的重要桥梁。
+
+\subsection{Gamma 分布}
+
+\begin{definition}[Gamma 函数]
+    Gamma 函数的定义为
+    \begin{equation}
+        \Gamma(t)=\int_{0}^{\infty} x^{t-1}\exp(-x)\mathrm{d}x.
+    \end{equation}
+\end{definition}
+
+\begin{proposition}[Gamma 函数是阶乘在实数上的推广]
+    \label{prop:gamma_function}
+    任取正整数 $n\in\mathbb{Z}^+$，都有 $\Gamma(n)=(n-1)!$。
+\end{proposition}
+\begin{proof}[prop:gamma_function]
+    任取 $n\in\mathbb{Z}^+$，有：
+    \begin{equation}
+        \begin{aligned}
+            \Gamma(n)
+            &=
+            \int_{0}^{\infty} x^{n-1}\exp(-x)\mathrm{d}x\\
+            &=
+            -\int_{0}^{\infty} x^{n-1}\mathrm{d}\exp(-x)\\
+            &=
+            - \left(\left.x^{n-1}\exp(-x)\right|_{0}^{\infty}\right)
+            +
+            \int_{0}^{\infty} \exp(-x)\mathrm{d}x^{n-1}\\
+            &=
+            (n-1)
+            \int_{0}^{\infty} x^{n-2}\exp(-x)\mathrm{d}x\\
+            &=
+            (n-1)\Gamma(n-1)\\
+            &=
+            \cdots\\
+            &=
+            (n-1)!\Gamma(1).
+        \end{aligned}
+    \end{equation}
+    其中，
+    \begin{equation}
+        \Gamma(1)
+        =
+        \int_{0}^{\infty} \exp(-x)\mathrm{d}x
+        =1.
+    \end{equation}
+
+    因此，$\Gamma(n)=(n-1)!$ 得证。
+\end{proof}
+
+\begin{corollary}[$0!$ 的定义]
+    根据 Gamma 函数，我们可以定义 0 的阶乘为
+    \begin{equation}
+        0!=\Gamma(1)=\int_{0}^{\infty} \exp(-x)\mathrm{d}x=1.
+    \end{equation}
+\end{corollary}
+
+\begin{definition}[Gamma 分布]
+    \label{def:gamma_distribution}
+    若随机变量 $X$ 服从参数为 $(k,\theta)$ 的 Gamma 分布，则 $X$ 的概率密度函数为
+    \begin{equation}
+        f_X(x)=
+        \frac{1}{\Gamma(k)\theta^k}
+        x^{k-1}
+        \exp\left(-\frac{x}{\theta}\right).
+    \end{equation}
+\end{definition}
+
+Gamma 分布有以下性质：
+\begin{itemize}
+    \item 均值：$\mathbb{E}[X]=k\theta$；
+    \item 方差：$\text{Var}[X]=k\theta^2$；
+    \item 矩母函数：$M_X(t)=(1-\theta t)^{-k},\quad t < 1/\theta$。
+\end{itemize}
+
+在一些特殊情况下，Gamma 分布退化为常见的分布：
+\begin{itemize}
+    \item 当 $k=1$ 时，Gamma分布退化为指数分布。
+    \begin{equation}
+        \text{Gamma}(1,\theta)=\mathrm{Exp}\left(\frac{1}{\theta}\right)
+    \end{equation}
+    \item 当 $k=\nu/2$，$\theta=2$ 时，Gamma分布变成自由度为 $\nu$ 的卡方分布。
+    \begin{equation}
+        \text{Gamma}\left(\frac{\nu}{2},2\right)=\chi^2(\nu)
+    \end{equation}
+\end{itemize}
+
+\section{常用数学工具}
+
+
+\subsection{傅里叶变换}
+傅里叶变换 (Fourier Transform) 能够把时域中的卷积关系转化为频域中的关系，因此在分析平稳随机过程、功率谱密度和线性系统响应时非常重要。
+\begin{definition}[傅里叶变换]
+函数 $f(t)$ 的傅里叶变换定义为
+\begin{equation}
+    \mathcal{F}_f(\omega)=\int_{-\infty}^{+\infty} f(t)\exp(-j\omega t)\mathrm{d}t.
+    \label{eq:fourier_transform}
+\end{equation}
+对应的逆变换为
+\begin{equation}
+    f(t)=\frac{1}{2\pi}\int_{-\infty}^{+\infty}\mathcal{F}_f(\omega)\exp(j\omega t)\mathrm{d}\omega.
+    \label{eq:inv_fourier}
+\end{equation}
+\end{definition}
+\begin{remark}
+    \begin{enumerate}
+        \item 函数存在傅里叶变换的充分条件是绝对可积
+        \begin{equation*}
+            \int_{-\infty}^{\infty}\vert f(t) \vert\mathrm{d}t < \infty,
+        \end{equation*}
+        或平方可积
+        \begin{equation*}
+            \int_{-\infty}^{\infty}f^2(t)\mathrm{d}t < \infty.
+        \end{equation*}
+        \item 傅里叶变换是一个双射变换，即变换和反变换是一一对应的，已知一个能唯一确定另一个。
+    \end{enumerate}
+\end{remark}
+
+傅里叶分析中最核心的定理之一是下面的卷积定理。
+\begin{theorem}[卷积定理]
+    \label{thm:convolution_theorem}
+    在时域上的卷积操作可以唯一对应到频域上的乘积操作，反之亦然。
+    \begin{equation}
+        (f\ast g)(t)=\int_{-\infty}^{\infty} f(\tau)g(t-\tau)\mathrm{d}\tau
+        \iff
+        \mathcal{F}_{f\ast g}(\omega)=\mathcal{F}_{f}(\omega)\cdot \mathcal{F}_{g}(\omega).
+    \end{equation}
+\end{theorem}
+\begin{remark}
+    判断一个积分是不是卷积，只需要看被积函数的自变量之和是否与积分变量无关。如果无关就一定是卷积，且卷积的点就是这个求和。
+    
+    比如说：
+    \begin{equation*}
+        \int_{-\infty}^{\infty}\int_{-\infty}^{\infty}
+        f_1(t-\tau)f_2(r-s)f_3(\tau-r)
+        \mathrm{d}\tau\mathrm{d}r
+        =
+        (f_1\ast f_2\ast f_3)(t-s)
+    \end{equation*}
+\end{remark}
+
+\subsection{Z 变换}
+Z 变换是离散时间系统分析中的核心工具。它可以把差分方程转化为代数方程，从而简化求解过程。在离散时间随机过程、马尔可夫链以及生成函数方法中，Z 变换常常发挥重要作用。
+\begin{definition}[Z 变换]
+对于离散序列 $\{x_n\}_{n=0}^{\infty}$，其 Z 变换定义为
+\begin{equation}
+    X(z)=\sum_{n=0}^{\infty}x_n z^{-n},
+\end{equation}
+其中 $z$ 为复变量。
+\end{definition}
+
+\subsection{特征函数}
+
+\begin{definition}[特征函数]
+随机变量 $X$ 的特征函数 (Characteristic Function) 定义为
+\begin{equation}
+    \phi_X(\omega)=\mathbb{E}[\exp(j\omega X)],\qquad \omega\in\mathbb{R}.
+\end{equation}
+\end{definition}
+\begin{remark}
+    若 $X$ 具有密度函数 $f_X(x)$，则
+    \begin{equation}
+        \phi_X(\omega)=\int_{-\infty}^{+\infty}\exp(j\omega x)f_X(x)\mathrm{d}x.
+    \end{equation}
+    因此，特征函数和概率密度是一对傅里叶变换对。Levy Inversion Theorem 保证了特征函数和概率密度之间的一一对应关系。
+\end{remark}
+
+特征函数总是存在，并且唯一决定随机变量的分布。若随机变量序列的特征函数收敛到某个极限函数，在适当条件下可进一步推出分布收敛。这使得特征函数成为研究极限定理和随机过程分布性质的重要工具。
+
+\begin{example}
+    考虑两个独立随机变量 $X_1\sim f_{X_1}(x),X_2\sim f_{X_2}(x)$，证明这两个随机变量之和 $X=X_1+X_2$ 的概率密度就是这两者概率密度的卷积
+    \begin{equation}
+        X\sim (f_1\ast f_2)(x)å
+    \end{equation}
+    \begin{proof}
+        考虑 $X$ 的特征函数
+        \begin{equation}
+        \begin{aligned}
+            \phi_X(\omega)
+            &=\mathbb{E}\left[
+                \exp(j\omega X)
+            \right]\\
+            &=\mathbb{E}\left[
+                \exp(j\omega (X_1+X_2))
+            \right]\\
+            &=\mathbb{E}\left[
+                \exp(j\omega X_1)
+            \right]
+            \mathbb{E}\left[
+                \exp(j\omega X_2)
+            \right]\\
+            &=\phi_{X_1}(\omega)\phi_{X_2}(\omega)
+        \end{aligned}
+        \end{equation}
+        根据卷积定理，$f_X(x)=(f_1\ast f_2)(x)$。
+    \end{proof}
+\end{example}
+
+\subsection{矩母函数}
+
+\begin{definition}[矩母函数]
+\label{def:mgf}
+随机变量 $X$ 的矩母函数 (Moment Generating Function, MGF) 定义为
+\begin{equation}
+    M_X(z)=\mathbb{E}[\exp(zX)],
+\end{equation}
+\end{definition}
+
+矩母函数之所以重要，是因为它可以生成各阶原点矩。若 $M_X(z)$ 在 $z=0$ 的邻域内可导，则
+\begin{equation}
+    \mathbb{E}[X^n]=\left.\frac{\partial^n}{\partial z^n}M_X(z)\right|_{z=0},\qquad n\in\mathbb{N}.
+\end{equation}
+
+特征函数与矩母函数形式相近，二者关系为
+\begin{equation}
+    \phi_X(t)=M_X(jt),
+\end{equation}
+与特征函数相比，矩母函数不一定总存在，但在处理和分布、求矩以及独立随机变量求和时非常方便。
+
+\subsection{概率生成函数}
+
+\begin{definition}[概率生成函数]
+对于取非负整数值的离散型随机变量 $X$，其概率生成函数 (Probability Generating Function, PGF) 定义为
+\begin{equation}
+    G_X(s)=\mathbb{E}[s^X],\qquad |s|\le 1.
+\end{equation}
+\end{definition}
+
+概率生成函数尤其适合处理计数型随机变量。通过对 $G_X(s)$ 求导并在 $s=1$ 处取值，可以得到一系列矩信息。例如，
+\begin{equation}
+    G_X'(1)=\mathbb{E}[X].
+\end{equation}
+更高阶导数还能给出阶乘矩等统计量。
+
+\subsection{Cauchy-Schwarz 不等式}
+
+考虑内积空间 $(V,\langle\cdot\rangle)$，则内积形式的 Cauchy-Schwarz 不等式为
+\begin{equation}
+    \langle X,Y\rangle\le\sqrt{\langle X,X\rangle\langle Y,Y\rangle},\qquad X,Y\in V.
+\end{equation}
+\begin{proof}
+    构造辅助函数
+    \begin{equation}
+        g(\alpha)=\langle \alpha X+Y,\alpha X+Y\rangle.
+    \end{equation}
+    我们有
+    \begin{equation}
+    \begin{aligned}
+        g(\alpha)
+        &=\langle \alpha X+Y,\alpha X+Y\rangle\\
+        &=\alpha^2\langle X,X\rangle+\langle Y,Y\rangle+2\alpha\langle X,Y\rangle\\
+        &\ge0.
+    \end{aligned}
+    \end{equation}
+    把上式看作一个关于 $\alpha$ 的二次函数。由于其二次项系数为 $\langle X,X\rangle\ge 0$，且整个函数 $g(\alpha)\ge 0$，因此其判别式：
+    \begin{equation}
+    \begin{aligned}
+        \Delta
+        &=4\langle X,Y\rangle^2-4\langle X,X\rangle\langle Y,Y\rangle\\
+        &\le0.
+    \end{aligned}
+    \end{equation}
+    移项得
+    \begin{equation}
+        \langle X,Y\rangle\le\sqrt{\langle X,X\rangle\langle Y,Y\rangle}.
+    \end{equation}
+\end{proof}
+
+Cauchy-Schwarz 不等式还有多种表达形式，只要能够写成内积的形式，就可以应用 Cauchy-Schwarz 不等式。
+\begin{itemize}
+    \item 向量形式：
+    \begin{equation}
+        \sum_{k}x_ky_k\le\sqrt{\sum_{k}x_k^2\sum_{k}y_k^2}.
+    \end{equation}
+    \item 积分形式：
+    \begin{equation}
+        \int f(x)g(x)\mathrm{d}x\le\sqrt{\int f^2(x)\mathrm{d}x\int g^2(x)\mathrm{d}x}.
+    \end{equation}
+    \item 期望形式：
+    \begin{equation}
+        \vert\mathbb{E}(XY)\vert\le\sqrt{\mathbb{E}[X^2]\mathbb{E}[Y^2]}.
+        \label{eq:expectation_cauchy}
+    \end{equation}
+    \item 矩阵形式（Frobenius 内积）：
+    \begin{equation}
+        \vert\Tr(A^\top B)\vert\le\sqrt{\Tr(A^\top A) \Tr(B^\top B)}.
+    \end{equation}
+\end{itemize}
+
+
+\subsection{Jensen 不等式}
+
+设 $\varphi:\mathbb{R}\to\mathbb{R}$ 是一个凸函数，$X$ 是一个随机变量，且 $\mathbb{E}[\vert X\vert]<\infty$，$\mathbb{E}[\vert \varphi(X)\vert]<\infty$，则
+\begin{equation}
+    \varphi(\mathbb{E}[X])\le \mathbb{E}[\varphi(X)].
+    \label{eq:jensen}
+\end{equation}
+若 $\varphi$ 是严格凸函数，则等号成立当且仅当 $X$ 以概率 $1$ 为常数。
+
+\begin{proof}
+由于 $\varphi$ 是凸函数，根据凸函数的性质，对于任意 $x_0\in\mathbb{R}$，存在一个线性函数 $L(x)=ax+b$ 使得
+\begin{equation}
+    L(x_0)=\varphi(x_0),\quad L(x)\le \varphi(x),\quad \forall x\in\mathbb{R}.
+\end{equation}
+取 $x_0=\mathbb{E}[X]$，则
+\begin{equation}
+    \begin{aligned}
+        \varphi(\mathbb{E}[X])&=L(\mathbb{E}[X])\\
+        &=\mathbb{E}[L(X)]\\
+        &\le \mathbb{E}[\varphi(X)].
+    \end{aligned}
+\end{equation}
+若 $\varphi$ 严格凸且等号成立，则 $\varphi(X)=L(X)$ 几乎处处成立，这意味着 $X$ 必须落在支撑线与凸函数相切的位置，即 $X$ 以概率 $1$ 为常数。
+\end{proof}
+
+\begin{remark}
+对于凹函数，Jensen 不等式的方向相反：若 $\psi$ 是凹函数，则
+\begin{equation*}
+    \psi(\mathbb{E}[X])\ge \mathbb{E}[\psi(X)].
+\end{equation*}
+例如，取 $\psi(x)=\log x$（凹函数），则得到算术-几何平均不等式：
+\begin{equation*}
+    \log(\mathbb{E}[X])\ge \mathbb{E}[\log X].
+\end{equation*}
+\end{remark}
+
+Jensen 不等式可以推广到更一般的情形：
+\begin{itemize}
+    \item 条件期望：
+    \begin{equation}
+        \varphi(\mathbb{E}[X\mid \mathcal{F}])\le \mathbb{E}[\varphi(X)\mid \mathcal{F}].
+    \end{equation}
+    \item 加权平均：设 $p_1,\cdots,p_n>0$，$\sum_{i=1}^n p_i=1$，则
+    \begin{equation}
+        \varphi\left(\sum_{i=1}^n p_i x_i\right)\le \sum_{i=1}^n p_i \varphi(x_i).
+    \end{equation}
+    \item 积分形式：设 $\mu$ 是概率测度，则
+    \begin{equation}
+        \varphi\left(\int x\mathrm{d}\mu(x)\right)\le \int \varphi(x)\mathrm{d}\mu(x).
+    \end{equation}
+\end{itemize}
+
+\subsection{条件期望}
+
+\begin{definition}
+    考虑两个随机变量 $X,Y$，条件期望定义为：
+    \begin{equation}
+        \mathbb{E}[Y\mid X=x]=\int_{-\infty}^{\infty}yf_{Y\mid X}(y\mid x)\mathrm{d}y.
+    \end{equation}
+    其中，$f_{Y\mid X}(y\mid x)$ 是 $Y$ 的条件概率密度 (conditional probability density)，它的定义为：
+    \begin{equation}
+        f_{Y\mid X}(y\mid x)=\frac{f_{X,Y}(x,y)}{f_X(x)}.
+    \end{equation}
+\end{definition}
+
+虽然条件期望可以用上面的积分来定义，但它本质上是一个与 $X$ 有关的随机变量，和普通期望有本质上的不同。
+
+\begin{property}[条件期望的期望等于非条件期望]
+    这是条件期望最重要的用途，它可以帮助我们计算多元随机函数的期望，而不需要考虑随机变量之间的关联。
+    \begin{equation}
+        \mathbb{E}_{X}[\mathbb{E}_{Y}[g(X,Y)\mid X]]=\mathbb{E}_{X,Y}[g(X,Y)].
+    \end{equation}
+    \label{property:condition_expectation}
+\end{property}
+\begin{proof}[property:condition_expectation]
+    \begin{equation}
+        \begin{aligned}
+            \text{LHS}
+            &=\int_{-\infty}^{\infty}\mathbb{E}_{Y}[g(x,Y)\mid x]f_X(x)\mathrm{d}x\\
+            &=\int_{-\infty}^{\infty}
+            \left(
+                \int_{-\infty}^{\infty}g(x,y)f_{Y\mid X}(y\mid x)\mathrm{d}y
+            \right)
+            f_X(x)\mathrm{d}x\\
+            &=\int_{-\infty}^{\infty}\int_{-\infty}^{\infty}
+            g(x,y)f_{Y\mid X}(y\mid x)f_X(x)\mathrm{d}x\mathrm{d}y\\
+            &=\int_{-\infty}^{\infty}\int_{-\infty}^{\infty}
+            g(x,y)f_{X,Y}(x,y)\mathrm{d}x\mathrm{d}y\\
+            &=\text{RHS}.
+        \end{aligned}
+    \end{equation}
+\end{proof}
+\begin{corollary}
+    对于任意的可测函数 $g$，有
+    \begin{equation}
+        \mathbb{E}_{Y}[Yg(X)\mid X]=g(x)\mathbb{E}[Y\mid X].
+    \end{equation}
+\end{corollary}
+\begin{example}[随机个独立随机变量之和]
+    \label{example:random_sum}
+    假设有 $n$ 个 i.i.d. 的随机变量 $X_1,X_2,\dots,X_n$，我们已知其和的期望为：
+    \begin{equation}
+    \begin{aligned}
+        \mathbb{E}\left[
+            \sum_{n=1}^{n}X_k
+        \right]
+        &=\sum_{k=1}^{n}\mathbb{E}[X_k]\\
+        &=n\mathbb{E}[X_1].
+    \end{aligned}
+    \end{equation}
+    设随机变量 $N$ 独立于 $X_1,X_2,\dots,X_n$，我们希望计算 $N$ 个 $X_k$ 的和的期望：
+    \begin{equation}
+    \begin{aligned}
+        \mathbb{E}\left[
+            \sum_{k=1}^{N}X_k
+        \right]
+        &=\mathbb{E}_{N}\left[
+            \mathbb{E}_{X}\left[
+                \left(\sum_{k=1}^{N}X_k\right)\mid N
+            \right]
+        \right]\\
+        &=\mathbb{E}_{N}\left[
+            N\mathbb{E}[X_1]
+        \right]\\
+        &=\mathbb{E}[N]\mathbb{E}[X_1].
+    \end{aligned}
+    \end{equation}
+\end{example}
+\begin{example}[均方估计]
+    \label{example:mse}
+    考虑两个随机变量 $X,Y$，我们希望用一个函数 $g(X)$ 来估计 $Y$，使得：
+    \begin{equation}
+        \min_{g}\mathbb{E}\left[\left(Y-g(X)\right)^2\right].
+    \end{equation}
+    这是一个泛函优化的问题，本来需要对函数 $g$ 进行求导，用变分法求解。我们也可以通过条件期望来求出这个解。
+    \begin{equation}
+    \begin{aligned}
+        \mathbb{E}\left(Y-g(X)\right)^2
+        &=\mathbb{E}\left(Y-\mathbb{E}(Y\mid X)+\mathbb{E}(Y\mid X)-g(X)\right)^2\\
+        &=
+            \mathbb{E}\left(Y-\mathbb{E}(Y\mid X)\right)^2
+            +\mathbb{E}\left(\mathbb{E}(Y\mid X)-g(X)\right)^2\\
+            &\qquad +2\mathbb{E}\left[(Y-\mathbb{E}(Y\mid X))(\mathbb{E}(Y\mid X)-g(X))\right]\\
+    \end{aligned}
+    \end{equation}
+    交叉项为
+    \begin{equation}
+        \begin{aligned}
+            \mathbb{E}\left[(Y-\mathbb{E}(Y\mid X))(\mathbb{E}(Y\mid X)-g(X))\right]
+            &=\mathbb{E}\left[(Y-\mathbb{E}[Y\mid X])(\mathbb{E}[Y\mid X]-g(X))\right]\\
+            &=\mathbb{E}_{X}\left[
+                \mathbb{E}_{Y}\left[
+                    (Y-\mathbb{E}[Y\mid X])
+                    \underbrace{(\mathbb{E}[Y\mid X]-g(X))}_{\text{constant}}
+                \right]
+                \mid X
+            \right]\\
+            &=\mathbb{E}_{X}\left[
+                (\mathbb{E}[Y\mid X]-g(X))\cdot
+                \mathbb{E}((Y-\mathbb{E}[Y\mid X])\mid X)
+            \right]
+        \end{aligned}
+    \end{equation}
+    其中，后一项等于
+    \begin{equation}
+        \begin{aligned}
+            \mathbb{E}((Y-\mathbb{E}[Y\mid X])\mid X)
+            &=\mathbb{E}[Y\mid X]-\mathbb{E}\left[\mathbb{E}[Y\mid X]\mid X\right]\\
+            &=\mathbb{E}[Y\mid X]-\mathbb{E}[Y\mid X]\mathbb{E}[1\mid X]\\
+            &=0
+        \end{aligned}
+    \end{equation}
+    因此交叉项为0。代入得
+    \begin{equation}
+    \begin{aligned}
+        \mathbb{E}\left(Y-g(X)\right)^2
+        &=\mathbb{E}\left(Y-\mathbb{E}(Y\mid X)\right)^2
+        +\underbrace{\mathbb{E}\left(\mathbb{E}(Y\mid X)-g(X)\right)^2}_{\ge0}\\
+        &\ge \mathbb{E}\left(Y-\mathbb{E}(Y\mid X)\right)^2
+    \end{aligned}
+    \label{eq:mean-square-estimation}
+    \end{equation}
+
+    综上所述，我们可以得到最优的函数 $g(X)$ 为：
+    \begin{equation}
+        g(X)=\mathbb{E}[Y\mid X].
+    \end{equation}
+\end{example}

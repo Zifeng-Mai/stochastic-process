@@ -1,0 +1,67 @@
+\documentclass{report}
+\usepackage[UTF8,scheme=plain,fontset=none]{ctex}
+\usepackage{iclr2026_conference}
+
+% 调整行距为1.2倍
+\linespread{1.5}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Courier New}
+\setCJKmainfont[
+  Path=/System/Library/Fonts/,
+  BoldFont={STHeiti Medium.ttc}
+]{STHeiti Light.ttc}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{cleveref}
+\urlstyle{same}
+\hypersetup{linktoc=all, pdfborder={0 0 0}}
+
+\newif\ifusebib
+\usebibfalse
+% Set \usebibtrue after you add your first citation command.
+
+\title{随机过程}
+
+\author{麦子丰\\
+Xiaohongshu Inc.\\
+\texttt{maizifeng@xiaohongshu.com}}
+
+\begin{document}
+
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+
+\maketitle
+
+\input{sections/abstract}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% \input{sections/notation}
+\input{sections/chap01}
+\input{sections/chap02}
+\input{sections/chap03}
+\input{sections/chap04}
+\input{sections/chap05}
+\input{sections/chap06}
+
+% \input{sections/contribution}
+% \input{sections/acknowledgement}
+
+% \ifusebib
+% \bibliography{iclr2026_conference}
+% \bibliographystyle{iclr2026_conference}
+% \fi
+
+\appendix
+\input{sections/appendix/app01}
+% \input{sections/appendix/app02}
+
+\end{document}
